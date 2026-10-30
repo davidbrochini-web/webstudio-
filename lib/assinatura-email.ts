@@ -97,6 +97,10 @@ export async function notificarMensalidadeEmAberto(params: {
   itens: ItemMensalidade[]
   totalCentavos: number
   vencimento: string // YYYY-MM-DD — o mais antigo em aberto
+  /** Substitui o assunto padrão. */
+  assunto?: string
+  /** Substitui o parágrafo padrão de abertura (texto puro, escapado; **negrito** permitido). */
+  abertura?: string[]
 }): Promise<void> {
   if (!params.emailDestino) return
 
@@ -122,10 +126,13 @@ export async function notificarMensalidadeEmAberto(params: {
     from: FROM,
     to: params.emailDestino,
     cc: ADMIN_CC,
-    subject: `Mensalidade de manutenção em aberto desde ${dataFmt}`,
+    subject: params.assunto ?? `Mensalidade de manutenção em aberto desde ${dataFmt}`,
     html: WRAPPER(`
       <p style="margin:0 0 12px;font-size:14px;color:#444;">Olá${params.saudacao ? `, ${escapeHtml(params.saudacao)}` : ''}! Tudo bem?</p>
-      <p style="margin:0 0 12px;font-size:14px;color:#444;">Esperamos que esteja tudo ótimo por aí. Passando para lembrar, com toda a tranquilidade, que a <strong>mensalidade de manutenção do seu site</strong>, no valor de <strong>${total}</strong>, está em aberto desde <strong>${dataFmt}</strong>.</p>
+${params.abertura?.length
+        ? params.abertura.map(p => `<p style="margin:0 0 12px;font-size:14px;line-height:1.5;color:#444;">${
+            escapeHtml(p).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')}</p>`).join('')
+        : `<p style="margin:0 0 12px;font-size:14px;color:#444;">Esperamos que esteja tudo ótimo por aí. Passando para lembrar, com toda a tranquilidade, que a <strong>mensalidade de manutenção do seu site</strong>, no valor de <strong>${total}</strong>, está em aberto desde <strong>${dataFmt}</strong>.</p>`}
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 12px;border-top:1px solid #eee;border-bottom:1px solid #eee;">
         ${linhas}
       </table>
