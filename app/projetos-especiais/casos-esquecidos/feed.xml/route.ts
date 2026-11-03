@@ -1,6 +1,6 @@
 import { getSiteEspecial, getAllContos, imagemAbsoluta, SITE_URL_BASE } from '@/lib/casos-esquecidos'
 
-export const revalidate = 3600 // ISR — conteúdo público, republica a cada 1h no máximo
+export const revalidate = 28800 // ISR 8h; mudanças entram via /api/cron/revalidar-casos-esquecidos
 
 function escapeXml(str: string): string {
   return str

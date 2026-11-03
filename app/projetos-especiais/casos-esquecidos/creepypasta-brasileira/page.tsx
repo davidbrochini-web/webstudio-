@@ -5,7 +5,7 @@ import Footer from '@/components/casos-esquecidos/Footer'
 import CaseCard from '@/components/casos-esquecidos/CaseCard'
 import { getSiteEspecial, getAllContos, SITE_URL_BASE, getBasePath, ogBase } from '@/lib/casos-esquecidos'
 
-export const revalidate = 300
+export const revalidate = 28800 // ISR 8h (3x/dia). Publicação agendada e edição entram na hora via /api/cron/revalidar-casos-esquecidos (pg_cron horário, só quando há mudança)
 
 const TEMAS_CREEPYPASTA = ['terror-tecnologico', 'lendas-urbanas']
 

@@ -3,7 +3,7 @@ import { getSiteEspecial, getAllContos, SITE_URL_BASE, dataModificacao } from '@
 import { getAllTemas } from '@/lib/temas-casos-esquecidos'
 import { getAllDocumentarios } from '@/lib/documentarios'
 
-export const revalidate = 3600 // ISR — conteúdo público, republica a cada 1h no máximo
+export const revalidate = 28800 // ISR 8h; mudanças entram via /api/cron/revalidar-casos-esquecidos
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const site = await getSiteEspecial()

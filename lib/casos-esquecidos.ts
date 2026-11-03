@@ -32,11 +32,13 @@ export type { Conto }
 
 // Path interno onde as páginas realmente moram no Next.js.
 
-// Tag única de cache pra todo o conteúdo público (contos + agendados)
-// deste site. `atualizarConto`/`criarConto`/`cores/actions.ts` chamam
-// `revalidateTag(CACHE_TAG_CONTOS)` depois de qualquer escrita — sem
-// isso, a mudança só apareceria no ar depois dos `revalidate` abaixo
-// (até 1h). Uma tag só é suficiente aqui: publicação é ~1x/semana via
+// Tag única de cache pra todo o conteúdo público (contos + agendados +
+// documentários) deste site. Contos são gravados direto no banco (não há
+// action de admin que invalide o cache), então quem invalida esta tag é a
+// rota /api/cron/revalidar-casos-esquecidos, chamada de hora em hora pelo
+// pg_cron SÓ quando algum conto/documentário foi editado (updated_at) ou
+// atingiu data_publicacao na última hora. Fora isso, os caches expiram
+// sozinhos em 8h (revalidate 28800) — corte de CPU na Vercel, 03/11/2026. Uma tag só é suficiente aqui: publicação é ~1x/semana via
 // admin, não em massa, então invalidar tudo de uma vez é barato e
 // simples — não precisa de granularidade por conto/tema.
 export const CACHE_TAG_CONTOS = 'casos-esquecidos-contos'
@@ -91,7 +93,7 @@ const buscarSiteEspecialSemCache = async (): Promise<SiteEspecial | null> => {
 const getSiteEspecialCached = unstable_cache(
   buscarSiteEspecialSemCache,
   ['casos-esquecidos-site-especial'],
-  { revalidate: 3600, tags: [CACHE_TAG_CONTOS] }
+  { revalidate: 28800, tags: [CACHE_TAG_CONTOS] }
 )
 
 export async function getSiteEspecial(): Promise<SiteEspecial> {
@@ -118,7 +120,7 @@ export const getAllContos = unstable_cache(
     return data || []
   },
   ['casos-esquecidos-get-all-contos'],
-  { revalidate: 3600, tags: [CACHE_TAG_CONTOS] }
+  { revalidate: 28800, tags: [CACHE_TAG_CONTOS] }
 )
 
 export const getContoBySlug = unstable_cache(
@@ -135,7 +137,7 @@ export const getContoBySlug = unstable_cache(
     return data
   },
   ['casos-esquecidos-get-conto-by-slug'],
-  { revalidate: 3600, tags: [CACHE_TAG_CONTOS] }
+  { revalidate: 28800, tags: [CACHE_TAG_CONTOS] }
 )
 
 export const getRecentContos = unstable_cache(
@@ -152,7 +154,7 @@ export const getRecentContos = unstable_cache(
     return data || []
   },
   ['casos-esquecidos-get-recent-contos'],
-  { revalidate: 3600, tags: [CACHE_TAG_CONTOS] }
+  { revalidate: 28800, tags: [CACHE_TAG_CONTOS] }
 )
 
 export const getTotalContos = unstable_cache(
@@ -167,7 +169,7 @@ export const getTotalContos = unstable_cache(
     return count || 0
   },
   ['casos-esquecidos-get-total-contos'],
-  { revalidate: 3600, tags: [CACHE_TAG_CONTOS] }
+  { revalidate: 28800, tags: [CACHE_TAG_CONTOS] }
 )
 
 export const getContosByTema = unstable_cache(
@@ -184,7 +186,7 @@ export const getContosByTema = unstable_cache(
     return data || []
   },
   ['casos-esquecidos-get-contos-by-tema'],
-  { revalidate: 3600, tags: [CACHE_TAG_CONTOS] }
+  { revalidate: 28800, tags: [CACHE_TAG_CONTOS] }
 )
 
 const buscarContosRelacionadosSemCache = async (siteId: string, temas: string[], numeroAtual: number, limit = 3): Promise<Conto[]> => {
@@ -211,7 +213,7 @@ const buscarContosRelacionadosSemCache = async (siteId: string, temas: string[],
 export const getContosRelacionados = unstable_cache(
   buscarContosRelacionadosSemCache,
   ['casos-esquecidos-get-contos-relacionados'],
-  { revalidate: 3600, tags: [CACHE_TAG_CONTOS] }
+  { revalidate: 28800, tags: [CACHE_TAG_CONTOS] }
 )
 
 export const getContoAdjacente = unstable_cache(
@@ -230,7 +232,7 @@ export const getContoAdjacente = unstable_cache(
     return data && data.length > 0 ? data[0] : null
   },
   ['casos-esquecidos-get-conto-adjacente'],
-  { revalidate: 3600, tags: [CACHE_TAG_CONTOS] }
+  { revalidate: 28800, tags: [CACHE_TAG_CONTOS] }
 )
 
 export type CasoAgendado = { numero: number; titulo: string; data_publicacao: string }
@@ -248,7 +250,7 @@ export const getCasosAgendados = unstable_cache(
   // uma escrita do admin (que já invalida via tag), é a passagem do
   // tempo. 1h de cache aqui atrasaria demais o card "selado" virar
   // conto de verdade no arquivo.
-  { revalidate: 300, tags: [CACHE_TAG_CONTOS] }
+  { revalidate: 28800, tags: [CACHE_TAG_CONTOS] }
 )
 
 // ── Admin: escreve/edita, respeitando RLS (usuário autenticado com

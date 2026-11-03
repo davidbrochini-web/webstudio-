@@ -44,7 +44,7 @@ export const getAllDocumentarios = unstable_cache(
     return data || []
   },
   ['casos-esquecidos-get-all-documentarios'],
-  { revalidate: 300, tags: [CACHE_TAG_CONTOS] }
+  { revalidate: 28800, tags: [CACHE_TAG_CONTOS] }
 )
 
 export const getDocumentarioBySlug = unstable_cache(
@@ -61,7 +61,7 @@ export const getDocumentarioBySlug = unstable_cache(
     return data
   },
   ['casos-esquecidos-get-documentario-by-slug'],
-  { revalidate: 300, tags: [CACHE_TAG_CONTOS] }
+  { revalidate: 28800, tags: [CACHE_TAG_CONTOS] }
 )
 
 export function numeroArquivo(n: number): string {
@@ -88,5 +88,5 @@ export const getDocumentariosAgendados = unstable_cache(
     return data || []
   },
   ['casos-esquecidos-get-documentarios-agendados'],
-  { revalidate: 300, tags: [CACHE_TAG_CONTOS] }
+  { revalidate: 28800, tags: [CACHE_TAG_CONTOS] }
 )

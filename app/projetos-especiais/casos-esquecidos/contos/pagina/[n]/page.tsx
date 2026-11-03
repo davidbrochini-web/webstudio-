@@ -3,7 +3,7 @@ import ContosArchive from '@/components/casos-esquecidos/ContosArchive'
 import { getSiteEspecial, SITE_URL_BASE, getBasePath, ogBase } from '@/lib/casos-esquecidos'
 import { notFound } from 'next/navigation'
 
-export const revalidate = 300 // ISR — CDN serve pronto; republica a cada 5 min (conto agendado aparece no máx. 5 min após a hora)
+export const revalidate = 28800 // ISR 8h (3x/dia). Publicação agendada e edição entram na hora via /api/cron/revalidar-casos-esquecidos (pg_cron horário, só quando há mudança)
 
 // Lista vazia de propósito: sem generateStaticParams o Next trata a rota
 // como dinâmica (sem cache de CDN). Com ela vazia, cada página é
