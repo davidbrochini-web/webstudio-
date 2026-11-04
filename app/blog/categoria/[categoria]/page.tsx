@@ -8,7 +8,7 @@ import { listarPostsPublicados } from '@/lib/blog-omnidesign'
 import { slugify } from '@/lib/blog-omnidesign-shared'
 import { CATEGORIAS_BLOG } from '@/lib/blog-categorias'
 
-export const revalidate = 300
+export const revalidate = 28800 // 8h; salvar no admin e post agendado (via /api/cron/revalidar-casos-esquecidos) atualizam na hora
 
 export async function generateMetadata(
   { params }: { params: Promise<{ categoria: string }> }

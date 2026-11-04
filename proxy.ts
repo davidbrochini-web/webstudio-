@@ -136,5 +136,9 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/((?!_next/static|_next/image|favicon.ico).*)'],
+  // Caminhos com extensão (sitemap.xml, robots.txt, feed.xml, .svg, imagens
+  // de /public) ficam fora: os três ramos acima já ignoram paths com '.',
+  // então o proxy só fazia NextResponse.next() — uma invocação de função
+  // à toa por arquivo, multiplicada por robôs (corte de CPU, 03/11/2026).
+  matcher: ['/((?!_next/static|_next/image|favicon.ico|.*\\.[^/]+$).*)'],
 }

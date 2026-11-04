@@ -27,7 +27,9 @@ interface BlogPostInput {
 
 function revalidarBlog(slug?: string) {
   revalidatePath('/admin/blog')
-  revalidatePath('/blog')
+  // 'layout' cobre /blog, /blog/[slug] e /blog/categoria/* de uma vez
+  // (antes as páginas de categoria ficavam de fora e esperavam o ISR).
+  revalidatePath('/blog', 'layout')
   if (slug) revalidatePath(`/blog/${slug}`)
 }
 

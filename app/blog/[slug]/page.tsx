@@ -5,7 +5,7 @@ import Navbar from '@/components/layout/Navbar'
 import Footer from '@/components/layout/Footer'
 import { buscarPostPorSlug } from '@/lib/blog-omnidesign'
 
-export const revalidate = 300
+export const revalidate = 28800 // 8h; salvar no admin e post agendado (via /api/cron/revalidar-casos-esquecidos) atualizam na hora
 
 function formatarData(iso: string) {
   return new Date(iso).toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' })
