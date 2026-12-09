@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { NU, POSTS, TRATAMENTOS, getTratamento, nuHref, nuUrl, nuWhats, schemaBreadcrumb, schemaFaq } from '@/lib/nurea'
-import { Crumbs, Cta, FaqList, IconWhats, JsonLd } from '../_ui'
+import { Crumbs, Cta, FaqList, IconCal, JsonLd } from '../_ui'
 
 // Uma página por atendimento, com URL limpa (/reabilitacao-neuropsicologica).
 // Só os slugs de TRATAMENTOS existem; qualquer outro é 404.
@@ -89,10 +89,11 @@ export default async function TratamentoPage({ params }: { params: Promise<{ slu
 
         <aside className="nu-aside" aria-label="Agendamento">
           <h3>Agende uma primeira conversa</h3>
-          <p>Conte em poucas palavras o que você procura. A resposta vem pelo próprio WhatsApp.</p>
-          <a className="nu-btn nu-btn--primary" href={nuWhats(t.whatsMsg)} target="_blank" rel="noopener noreferrer">
-            <IconWhats /> Chamar no WhatsApp
-          </a>
+          <p>Escolha formato, dia e horário de preferência. A confirmação vem pelo WhatsApp.</p>
+          <Link className="nu-btn nu-btn--primary" href={nuHref(`/agendar?assunto=${t.slug}`)}>
+            <IconCal /> Marcar horário
+          </Link>
+          <a className="nu-aside__alt" href={nuWhats(t.whatsMsg)} target="_blank" rel="noopener noreferrer">Prefiro escrever no WhatsApp</a>
           <dl>
             <div><dt>Formato</dt><dd>{t.modalidades.join(' · ')}</dd></div>
             <div><dt>Consultório</dt><dd>{NU.endereco.rua}, {NU.endereco.bairro}, {NU.endereco.cidade} — {NU.endereco.uf}</dd></div>
@@ -118,7 +119,7 @@ export default async function TratamentoPage({ params }: { params: Promise<{ slu
         </div>
       </section>
 
-      <Cta msg={t.whatsMsg} />
+      <Cta msg={t.whatsMsg} assunto={t.slug} />
     </>
   )
 }

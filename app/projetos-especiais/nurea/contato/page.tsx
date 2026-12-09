@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
-import { FAQ_GERAL, NU, nuUrl, nuWhats, schemaBreadcrumb } from '@/lib/nurea'
-import { Crumbs, FaqList, IconWhats, JsonLd } from '../_ui'
+import Link from 'next/link'
+import { FAQ_GERAL, NU, nuHref, nuUrl, nuWhats, schemaBreadcrumb } from '@/lib/nurea'
+import { Crumbs, FaqList, IconCal, IconWhats, JsonLd } from '../_ui'
 
 const DESC =
   'Fale com a psicóloga Daniele Pontes: WhatsApp (11) 97460-7066. Consultório na Rua Princesa Isabel de Bragança, 145, Sala 41, Centro de Mogi das Cruzes. Presencial, online e em domicílio.'
@@ -20,16 +21,21 @@ export default function Contato() {
         <div className="nu-wrap">
           <Crumbs itens={[{ nome: 'Contato' }]} />
           <h1>Contato e agendamento</h1>
-          <p className="nu-lead">O jeito mais rápido de falar comigo é pelo WhatsApp. Conte em poucas palavras o que você procura e combinamos a entrevista inicial.</p>
+          <p className="nu-lead">Marque pela agenda do site ou escreva direto pelo WhatsApp. Nos dois casos, combinamos juntos a sua entrevista inicial.</p>
         </div>
       </header>
 
       <section className="nu-sec">
         <div className="nu-wrap nu-contact">
           <div className="nu-box">
+            <h2 style={{ fontSize: '1.5rem' }}>Agenda</h2>
+            <p className="nu-muted" style={{ marginTop: '.6rem' }}>Escolha assunto, formato, dia e horário de preferência. O pedido chega pronto para a Daniele confirmar.</p>
+            <Link className="nu-btn nu-btn--primary" href={nuHref('/agendar')}><IconCal /> Marcar horário</Link>
+          </div>
+          <div className="nu-box">
             <h2 style={{ fontSize: '1.5rem' }}>WhatsApp</h2>
             <p className="nu-muted" style={{ marginTop: '.6rem' }}>{NU.telefoneExibicao}</p>
-            <a className="nu-btn nu-btn--primary" href={nuWhats()} target="_blank" rel="noopener noreferrer"><IconWhats /> Chamar no WhatsApp</a>
+            <a className="nu-btn nu-btn--ghost" href={nuWhats()} target="_blank" rel="noopener noreferrer"><IconWhats /> Chamar no WhatsApp</a>
           </div>
           <div className="nu-box">
             <h2 style={{ fontSize: '1.5rem' }}>Consultório</h2>
