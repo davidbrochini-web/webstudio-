@@ -2,6 +2,7 @@ import type { MetadataRoute } from 'next'
 import { getSiteEspecial, getAllContos, SITE_URL_BASE, dataModificacao } from '@/lib/casos-esquecidos'
 import { getAllTemas } from '@/lib/temas-casos-esquecidos'
 import { getAllDocumentarios } from '@/lib/documentarios'
+import { getAllStories, EN_URL } from '@/lib/casos-esquecidos-en'
 
 export const revalidate = 604800 // ISR 7 dias (rede de segurança); mudanças entram via /api/cron/revalidar-casos-esquecidos
 
@@ -51,5 +52,22 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.7,
   }))
 
-  return [...estaticas, ...temas, ...dinamicas, ...arquivos]
+  // Versão em inglês: só entra quando há história traduzida e revisada
+  // (antes disso as páginas /en são noindex). Cada par PT/EN leva o
+  // hreflang também no sitemap.
+  const stories = await getAllStories(site.id)
+  const contoSlug = new Map(contos.map(c => [c.id, c.slug]))
+  const ingles: MetadataRoute.Sitemap = stories.length === 0 ? [] : [
+    { url: EN_URL, priority: 0.8, changeFrequency: 'weekly', alternates: { languages: { 'pt-BR': SITE_URL_BASE, en: EN_URL } } },
+    { url: `${EN_URL}/stories`, priority: 0.7, changeFrequency: 'weekly', alternates: { languages: { 'pt-BR': `${SITE_URL_BASE}/contos`, en: `${EN_URL}/stories` } } },
+    { url: `${EN_URL}/about`, priority: 0.4, changeFrequency: 'monthly', alternates: { languages: { 'pt-BR': `${SITE_URL_BASE}/sobre`, en: `${EN_URL}/about` } } },
+    ...stories.map(s => ({
+      url: `${EN_URL}/stories/${s.slug}`,
+      lastModified: s.updated_at,
+      priority: 0.7,
+      alternates: { languages: { 'pt-BR': `${SITE_URL_BASE}/contos/${contoSlug.get(s.conto_id) ?? s.conto.slug}`, en: `${EN_URL}/stories/${s.slug}` } },
+    })),
+  ]
+
+  return [...estaticas, ...temas, ...dinamicas, ...arquivos, ...ingles]
 }

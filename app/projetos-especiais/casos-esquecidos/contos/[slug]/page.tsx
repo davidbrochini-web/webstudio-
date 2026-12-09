@@ -8,6 +8,7 @@ import CaseCard from '@/components/casos-esquecidos/CaseCard'
 import { getSiteEspecial, getContoBySlug, getAllContos, getContosRelacionados, getContoAdjacente, imagemAbsoluta, htmlToText, SITE_URL_BASE, getBasePath, ogBase, metaDescricao, dataModificacao } from '@/lib/casos-esquecidos'
 import SectionBg from '@/components/casos-esquecidos/SectionBg'
 import { getTema } from '@/lib/temas-casos-esquecidos'
+import { getStoryDoConto, EN_URL, EN_BASE } from '@/lib/casos-esquecidos-en'
 
 export const revalidate = 604800 // ISR 7 dias (só rede de segurança). Publicação agendada e edição entram na hora via /api/cron/revalidar-casos-esquecidos (pg_cron horário, só quando há mudança) e pelo painel
 
@@ -31,6 +32,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const conto = await getContoBySlug(site.id, slug)
   if (!conto) return {}
   const ogImage = imagemAbsoluta(conto.imagem_url)
+  // hreflang só quando existe tradução publicada e revisada
+  const en = await getStoryDoConto(site.id, conto.id)
   return {
     title: `${conto.titulo} — Caso Nº ${String(conto.numero).padStart(3, '0')}`,
     description: metaDescricao(conto.resumo),
@@ -52,7 +55,10 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       description: conto.resumo,
       images: ogImage ? [ogImage] : [`${SITE_URL_BASE}/assets/casos-esquecidos/og-home.jpg`],
     },
-    alternates: { canonical: `${SITE_URL_BASE}/contos/${conto.slug}` },
+    alternates: {
+      canonical: `${SITE_URL_BASE}/contos/${conto.slug}`,
+      ...(en ? { languages: { 'pt-BR': `${SITE_URL_BASE}/contos/${conto.slug}`, en: `${EN_URL}/stories/${en.slug}` } } : {}),
+    },
   }
 }
 
@@ -63,10 +69,11 @@ export default async function ContoPage({ params }: { params: Promise<{ slug: st
   const conto = await getContoBySlug(site.id, slug)
   if (!conto) notFound()
 
-  const [relacionados, anterior, proximo] = await Promise.all([
+  const [relacionados, anterior, proximo, en] = await Promise.all([
     getContosRelacionados(site.id, conto.temas || [], conto.numero, 3),
     getContoAdjacente(site.id, conto.numero, 'anterior'),
     getContoAdjacente(site.id, conto.numero, 'proximo'),
+    getStoryDoConto(site.id, conto.id),
   ])
 
   // data_publicacao é a data real em que o caso ficou público (contos
@@ -153,6 +160,7 @@ export default async function ContoPage({ params }: { params: Promise<{ slug: st
           </nav>
           <span className="case-number">Caso Nº {String(conto.numero).padStart(3, '0')} — Arquivo aberto</span>
           <h1>{conto.titulo}</h1>
+          {en && <p className="byline"><Link href={`${EN_BASE}/stories/${en.slug}`} hrefLang="en" lang="en" style={{ color: 'var(--gold)' }}>Read in English →</Link></p>}
           <p className="byline">Por <Link href={`${base}/sobre`} style={{ color: 'var(--gold)' }}>D. Broch</Link> · Arquivado em {dataFormatada}</p>
           {conto.temas && conto.temas.length > 0 && (
             <div className="tema-tags">
