@@ -4,7 +4,7 @@ import PaginaLegal from '@/components/layout/PaginaLegal'
 export const metadata: Metadata = {
   title: 'Política de Privacidade',
   description:
-    'Como a Omnidesign coleta, usa e protege dados pessoais no site, no Omnidesign Painel e nas integrações com Google Ads e Google Analytics (LGPD).',
+    'Como a Omnidesign coleta, usa e protege dados pessoais no site, no Omnidesign Painel e nas integrações com Google Ads, Google Analytics e Google Search Console (LGPD).',
   alternates: { canonical: '/privacidade' },
 }
 
@@ -46,7 +46,7 @@ export default function Privacidade() {
       </ul>
       <p>Não vendemos dados pessoais.</p>
 
-      <h2>3. Integrações com o Google (Google Ads e Google Analytics)</h2>
+      <h2>3. Integrações com o Google (Google Ads, Google Analytics e Google Search Console)</h2>
       <p>
         O Omnidesign Painel se conecta às APIs do Google <strong>somente quando o cliente autoriza</strong>, por meio da
         tela de consentimento do Google. Os acessos solicitados são:
@@ -60,6 +60,11 @@ export default function Privacidade() {
         <li>
           <strong>Google Analytics</strong> (<code>auth/analytics.readonly</code>): ler, <em>somente leitura</em>,
           relatórios do site do cliente, como número de visitantes, origem do tráfego e páginas mais vistas.
+        </li>
+        <li>
+          <strong>Google Search Console</strong> (<code>auth/webmasters.readonly</code>): ler, <em>somente leitura</em>,
+          o desempenho do site do cliente na Pesquisa Google, como buscas que trouxeram visitas, impressões, cliques,
+          posição média e situação de indexação das páginas.
         </li>
       </ul>
       <p>
