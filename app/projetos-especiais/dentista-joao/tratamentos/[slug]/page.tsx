@@ -4,6 +4,9 @@ import { notFound } from 'next/navigation'
 import { createPublicClient } from '@/lib/supabase/public'
 import { getSiteEspecial, SITE_URL_BASE, getBasePath } from '@/lib/dentista-joao'
 import PageShell from '@/components/dentista-joao/PageShell'
+import TextoRico from '@/components/dentista-joao/TextoRico'
+import FaqAccordion from '@/components/dentista-joao/FaqAccordion'
+import WhatsAppLink from '@/components/dentista-joao/WhatsAppLink'
 import { ogPagina, tituloLegivel } from '@/lib/dentista-joao-seo'
 
 // ISR: servida do cache. Salvar no painel revalida na hora
@@ -27,6 +30,34 @@ async function getTratamento(siteId: string, slug: string) {
     .is('deleted_at', null)
     .single()
   return data
+}
+
+// Palavra que liga cada tratamento às suas perguntas frequentes e aos
+// artigos do blog (busca no texto da pergunta/título). Sem coluna nova
+// no banco: quem edita o painel só precisa citar o tema na pergunta.
+const TEMA: Record<string, string[]> = {
+  'protocolo-implante': ['protocolo', 'dentadura'],
+  implante: ['implante'],
+  'cirurgia-ortognatica': ['ortognática', 'ortognatica'],
+  siso: ['siso'],
+  atm: ['ATM', 'articulação'],
+  'trauma-facial': ['trauma'],
+  'patologia-oral': ['patologia', 'lesão'],
+}
+
+async function getRelacionados(siteId: string, slug: string) {
+  const termos = TEMA[slug]
+  if (!termos?.length) return { faq: [], artigos: [] }
+  const supabase = createPublicClient()
+  const ou = (col: string) => termos.map(t => `${col}.ilike.%${t}%`).join(',')
+  const [faq, artigos] = await Promise.all([
+    supabase.from('site_faq').select('pergunta, resposta, categoria').eq('site_id', siteId).is('deleted_at', null).or(ou('pergunta')).order('ordem'),
+    supabase.from('site_blog_posts').select('slug, titulo, resumo').eq('site_id', siteId).eq('publicado', true).is('deleted_at', null).or(ou('titulo')).order('ordem').limit(3),
+  ])
+  // "implante" não deve puxar o conteúdo específico de protocolo.
+  const semProtocolo = <T extends { pergunta?: string; titulo?: string }>(l: T[]) =>
+    slug === 'implante' ? l.filter(x => !/protocolo|dentadura/i.test(x.pergunta ?? x.titulo ?? '')) : l
+  return { faq: semProtocolo(faq.data ?? []), artigos: semProtocolo(artigos.data ?? []) }
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
@@ -53,6 +84,10 @@ export default async function TratamentoDetalhePage({ params }: { params: Promis
   const base = await getBasePath()
   const tratamento = await getTratamento(site.id, slug)
   if (!tratamento) notFound()
+  const { faq, artigos } = await getRelacionados(site.id, slug)
+  const wa = site.whatsapp
+    ? `https://wa.me/${site.whatsapp.replace(/\D/g, '')}?text=${encodeURIComponent(`Olá! Vi a página de ${tituloLegivel(tratamento.titulo)} no site e gostaria de agendar uma avaliação.`)}`
+    : null
 
   const beneficios: string[] = (tratamento.beneficios ?? '').split('\n').map((b: string) => b.trim()).filter(Boolean)
 
@@ -78,6 +113,18 @@ export default async function TratamentoDetalhePage({ params }: { params: Promis
   return (
     <PageShell site={site}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      {faq.length > 0 && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              '@context': 'https://schema.org',
+              '@type': 'FAQPage',
+              mainEntity: faq.map(f => ({ '@type': 'Question', name: f.pergunta, acceptedAnswer: { '@type': 'Answer', text: f.resposta } })),
+            }).replace(/</g, '\\u003c'),
+          }}
+        />
+      )}
       <article className="px-6 py-16 max-w-3xl mx-auto">
         {tratamento.imagem_url && (
           <Image src={tratamento.imagem_url} alt={tratamento.alt_text || tratamento.titulo} width={1200} height={600} sizes="(min-width: 768px) 720px, 100vw" priority className="w-full aspect-[16/8] object-cover rounded-2xl mb-8" />
@@ -102,9 +149,7 @@ export default async function TratamentoDetalhePage({ params }: { params: Promis
         )}
 
         {/* Texto principal */}
-        <div className="text-[15px] text-slate-600 leading-[1.8] whitespace-pre-wrap mb-10">
-          {tratamento.descricao_completa || tratamento.descricao_curta}
-        </div>
+        <TextoRico texto={tratamento.descricao_completa || tratamento.descricao_curta || ''} className="mb-6" />
 
         {/* Benefícios */}
         {beneficios.length > 0 && (
@@ -121,15 +166,51 @@ export default async function TratamentoDetalhePage({ params }: { params: Promis
           </div>
         )}
 
+        {/* Perguntas frequentes deste tratamento */}
+        {faq.length > 0 && (
+          <section className="mb-10">
+            <h2 className="font-display font-bold text-xl text-[var(--dj-secondary)] mb-4">Perguntas frequentes</h2>
+            <FaqAccordion itens={faq} />
+          </section>
+        )}
+
+        {/* Artigos relacionados */}
+        {artigos.length > 0 && (
+          <section className="mb-10">
+            <h2 className="font-display font-bold text-xl text-[var(--dj-secondary)] mb-4">Para ler sobre o assunto</h2>
+            <ul className="grid gap-3">
+              {artigos.map(a => (
+                <li key={a.slug}>
+                  <a href={`${base}/artigos/${a.slug}`} className="block rounded-xl border border-slate-100 bg-white p-4 shadow-sm">
+                    <span className="font-display font-bold text-[var(--dj-secondary)]">{a.titulo}</span>
+                    {a.resumo && <span className="block text-sm text-slate-500 mt-1">{a.resumo}</span>}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
         {/* CTA final */}
-        <div className="text-center pt-4 border-t border-slate-100">
-          <p className="text-slate-500 text-sm mb-4">Quer saber mais ou já marcar sua consulta?</p>
-          <a
-            href={`${base}/contato`}
-            className="inline-block bg-[var(--dj-secondary)] hover:bg-[var(--dj-primary)] text-white font-bold px-6 py-3 rounded-full text-sm transition-colors"
-          >
-            Falar com a clínica
-          </a>
+        <div className="text-center pt-6 border-t border-slate-100">
+          <p className="text-slate-600 font-semibold mb-1">Agende sua avaliação</p>
+          <p className="text-slate-500 text-sm mb-5">O plano de tratamento é definido na consulta, depois do exame clínico e dos exames de imagem.</p>
+          <div className="flex flex-col sm:flex-row gap-3 justify-center">
+            <a
+              href={`${base}/contato`}
+              className="inline-flex justify-center items-center min-h-12 bg-[var(--dj-secondary)] hover:bg-[var(--dj-primary)] text-white font-bold px-6 py-3 rounded-full text-sm transition-colors"
+            >
+              Marcar consulta
+            </a>
+            {wa && (
+              <WhatsAppLink
+                href={wa}
+                className="inline-flex justify-center items-center min-h-12 border-2 border-[var(--dj-secondary)] text-[var(--dj-secondary)] font-bold px-6 py-3 rounded-full text-sm"
+              >
+                Falar pelo WhatsApp
+              </WhatsAppLink>
+            )}
+          </div>
         </div>
       </article>
     </PageShell>

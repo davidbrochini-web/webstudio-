@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation'
 import { createPublicClient } from '@/lib/supabase/public'
 import { getSiteEspecial, SITE_URL_BASE } from '@/lib/dentista-joao'
 import PageShell from '@/components/dentista-joao/PageShell'
+import TextoRico from '@/components/dentista-joao/TextoRico'
 import { ogPagina, tituloLegivel } from '@/lib/dentista-joao-seo'
 
 // ISR: servida do cache. Salvar no painel revalida na hora
@@ -70,7 +71,7 @@ export default async function ArtigoDetalhePage({ params }: { params: Promise<{ 
         {post.capa_url && <Image src={post.capa_url} alt={post.alt_text || post.titulo} width={1200} height={600} sizes="(min-width: 768px) 720px, 100vw" priority className="w-full aspect-[16/8] object-cover rounded-2xl mb-8" />}
         <h1 className="font-display font-extrabold text-3xl text-[var(--dj-secondary)] mb-4">{post.titulo}</h1>
         <p className="text-base text-slate-500 leading-relaxed mb-8">{post.resumo}</p>
-        <div className="text-[15px] text-slate-600 leading-[1.8] whitespace-pre-wrap">{post.conteudo}</div>
+        <TextoRico texto={post.conteudo} />
       </article>
     </PageShell>
   )
