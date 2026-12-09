@@ -1,11 +1,15 @@
 import Image from 'next/image'
 import type { Metadata } from 'next'
-import { createClient } from '@/lib/supabase/server'
+import { createPublicClient } from '@/lib/supabase/public'
 import { getSiteEspecial, SITE_URL_BASE, getBasePath } from '@/lib/dentista-joao'
 import PageShell from '@/components/dentista-joao/PageShell'
 import PageBanner from '@/components/dentista-joao/PageBanner'
 import SecaoOcultaAviso from '@/components/dentista-joao/SecaoOcultaAviso'
 import { ogPagina, tituloLegivel } from '@/lib/dentista-joao-seo'
+
+// ISR: servida do cache. Salvar no painel revalida na hora
+// (editor/actions.ts → revalidatePath(..., 'layout')); 24h é só rede de segurança.
+export const revalidate = 86400
 
 export async function generateMetadata(): Promise<Metadata> {
   const site = await getSiteEspecial()
@@ -29,7 +33,7 @@ export default async function EquipePage() {
       </PageShell>
     )
   }
-  const supabase = await createClient()
+  const supabase = createPublicClient()
 
   const { data: equipe } = await supabase
     .from('site_equipe')

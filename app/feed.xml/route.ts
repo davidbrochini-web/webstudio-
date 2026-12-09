@@ -1,5 +1,3 @@
-import { headers } from 'next/headers'
-import { GET as casosEsquecidosFeed } from '@/app/projetos-especiais/casos-esquecidos/feed.xml/route'
 import { listarPostsPublicados } from '@/lib/blog-omnidesign'
 
 // Mesmo problema do sitemap.xml/robots.txt (ver PROJETO_ESPECIAL_DENTISTA_JOAO.md
@@ -7,10 +5,11 @@ import { listarPostsPublicados } from '@/lib/blog-omnidesign'
 // /feed.xml no domínio customizado caía direto aqui (na raiz da
 // plataforma) sem essa delegação. Cada projeto especial futuro com feed RSS
 // próprio precisa de uma entrada aqui.
-const DOMAIN_FEEDS: Record<string, () => Promise<Response>> = {
-  'casosesquecidos.com.br': casosEsquecidosFeed,
-  'www.casosesquecidos.com.br': casosEsquecidosFeed,
-}
+// Domínios dos Projetos Especiais são desviados na borda (rewrites com
+// `has: host` em next.config.ts): Casos Esquecidos → feed/llms próprios,
+// Dr. João → 404. Aqui só chega host da plataforma, então a rota pode
+// ser estática com ISR — antes lia headers() e rodava função a cada robô.
+export const revalidate = 86400
 
 const BASE_URL = 'https://omnidesign.com.br'
 
@@ -61,26 +60,11 @@ async function omnidesignFeed(): Promise<Response> {
   return new Response(rss, {
     headers: {
       'Content-Type': 'application/xml; charset=utf-8',
-      'Cache-Control': 'public, max-age=0, s-maxage=3600',
+      'Cache-Control': 'public, max-age=0, s-maxage=86400',
     },
   })
 }
 
 export async function GET() {
-  const headersList = await headers()
-  const host = headersList.get('host') || ''
-  const handler = DOMAIN_FEEDS[host]
-  if (handler) return handler()
-
-  // Só hosts da PRÓPRIA plataforma recebem o feed da Omnidesign —
-  // domínio customizado de Projeto Especial sem feed próprio (ex:
-  // drjoaovictorpimenta.com.br) continua 404, senão a marca da
-  // Omnidesign vazaria pra dentro do site do cliente.
-  const isPlatformHost =
-    host === 'omnidesign.com.br' ||
-    host === 'www.omnidesign.com.br' ||
-    host.endsWith('.vercel.app')
-  if (isPlatformHost) return omnidesignFeed()
-
-  return new Response('Not found', { status: 404 })
+  return omnidesignFeed()
 }

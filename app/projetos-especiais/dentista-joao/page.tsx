@@ -1,7 +1,7 @@
 import Image from 'next/image'
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { createClient } from '@/lib/supabase/server'
+import { createPublicClient } from '@/lib/supabase/public'
 import { getSiteEspecial, SITE_URL_BASE, getBasePath } from '@/lib/dentista-joao'
 import { texto } from '@/lib/textos-customizados'
 import PageShell from '@/components/dentista-joao/PageShell'
@@ -10,6 +10,10 @@ import Reveal from '@/components/dentista-joao/Reveal'
 import WaveDivider from '@/components/dentista-joao/WaveDivider'
 import FaqAccordion from '@/components/dentista-joao/FaqAccordion'
 import { ogPagina, tituloLegivel } from '@/lib/dentista-joao-seo'
+
+// ISR: servida do cache. Salvar no painel revalida na hora
+// (editor/actions.ts → revalidatePath(..., 'layout')); 24h é só rede de segurança.
+export const revalidate = 86400
 
 export async function generateMetadata(): Promise<Metadata> {
   const site = await getSiteEspecial()
@@ -26,7 +30,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function HomePage() {
   const site = await getSiteEspecial()
   const base = await getBasePath()
-  const supabase = await createClient()
+  const supabase = createPublicClient()
 
   const [{ data: tratamentosRaw }, { data: faqPreviaRaw }, { data: cursosRaw }, { data: artigosRaw }, { data: depoimentosRaw }, { data: fotos }] = await Promise.all([
     supabase.from('site_tratamentos').select('slug, titulo, descricao_curta, imagem_url').eq('site_id', site.id).eq('publicado', true).is('deleted_at', null).order('ordem').limit(6),

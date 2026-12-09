@@ -1,13 +1,23 @@
 import Image from 'next/image'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import { createClient } from '@/lib/supabase/server'
+import { createPublicClient } from '@/lib/supabase/public'
 import { getSiteEspecial, SITE_URL_BASE, getBasePath } from '@/lib/dentista-joao'
 import PageShell from '@/components/dentista-joao/PageShell'
 import { ogPagina, tituloLegivel } from '@/lib/dentista-joao-seo'
 
+// ISR: servida do cache. Salvar no painel revalida na hora
+// (editor/actions.ts → revalidatePath(..., 'layout')); 24h é só rede de segurança.
+export const revalidate = 86400
+
+// Lista vazia = nenhuma página gerada no build, mas cada slug vira ISR
+// na primeira visita (sem isso a rota com [param] renderiza a cada request).
+export function generateStaticParams() {
+  return []
+}
+
 async function getCursoEvento(siteId: string, slug: string) {
-  const supabase = await createClient()
+  const supabase = createPublicClient()
   const { data } = await supabase
     .from('site_cursos_eventos')
     .select('titulo, descricao, descricao_completa, data_evento, imagem_url, alt_text, meta_titulo, meta_descricao, imagem_og')

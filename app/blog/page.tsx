@@ -18,7 +18,7 @@ export const metadata: Metadata = {
   },
 }
 
-export const revalidate = 28800 // 8h; salvar no admin e post agendado (via /api/cron/revalidar-casos-esquecidos) atualizam na hora
+export const revalidate = 86400 // 24h (rede de segurança); salvar no admin e post agendado (via /api/cron/revalidar-casos-esquecidos) atualizam na hora
 
 export default async function BlogPage() {
   const posts = await listarPostsPublicados()

@@ -7,7 +7,7 @@ import { getSiteEspecial, SITE_URL_BASE, getBasePath, ogBase } from '@/lib/casos
 import { getAllDocumentarios, getDocumentariosAgendados } from '@/lib/documentarios'
 import DocSeladoCard from '@/components/casos-esquecidos/DocSeladoCard'
 
-export const revalidate = 28800 // ISR 8h (3x/dia). Publicação agendada e edição entram na hora via /api/cron/revalidar-casos-esquecidos (pg_cron horário, só quando há mudança)
+export const revalidate = 604800 // ISR 7 dias (só rede de segurança). Publicação agendada e edição entram na hora via /api/cron/revalidar-casos-esquecidos (pg_cron horário, só quando há mudança) e pelo painel
 
 const DESC = 'Casos reais sem explicação e mistérios que a polícia não resolveu — Dyatlov, Máscaras de Chumbo, Mary Celeste — contados pelo Observador. Grátis.'
 

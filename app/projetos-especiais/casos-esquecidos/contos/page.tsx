@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import ContosArchive from '@/components/casos-esquecidos/ContosArchive'
 import { getSiteEspecial, SITE_URL_BASE, getBasePath, ogBase } from '@/lib/casos-esquecidos'
 
-export const revalidate = 28800 // ISR 8h (3x/dia). Publicação agendada e edição entram na hora via /api/cron/revalidar-casos-esquecidos (pg_cron horário, só quando há mudança)
+export const revalidate = 604800 // ISR 7 dias (só rede de segurança). Publicação agendada e edição entram na hora via /api/cron/revalidar-casos-esquecidos (pg_cron horário, só quando há mudança) e pelo painel
 
 export const metadata: Metadata = {
   title: 'Contos de Terror Grátis Toda Semana', // ≤60 c/ template ' | Casos Esquecidos'

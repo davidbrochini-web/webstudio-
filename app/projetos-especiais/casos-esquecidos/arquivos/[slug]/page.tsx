@@ -9,7 +9,7 @@ import SectionBg from '@/components/casos-esquecidos/SectionBg'
 import { getSiteEspecial, imagemAbsoluta, htmlToText, SITE_URL_BASE, getBasePath, ogBase, metaDescricao, dataModificacao } from '@/lib/casos-esquecidos'
 import { getAllDocumentarios, getDocumentarioBySlug, numeroArquivo } from '@/lib/documentarios'
 
-export const revalidate = 28800 // ISR 8h (3x/dia). Publicação agendada e edição entram na hora via /api/cron/revalidar-casos-esquecidos (pg_cron horário, só quando há mudança)
+export const revalidate = 604800 // ISR 7 dias (só rede de segurança). Publicação agendada e edição entram na hora via /api/cron/revalidar-casos-esquecidos (pg_cron horário, só quando há mudança) e pelo painel
 
 export async function generateStaticParams() {
   try {

@@ -1,16 +1,13 @@
-import { headers } from 'next/headers'
-import { GET as casosEsquecidosLlmsTxt } from '@/app/projetos-especiais/casos-esquecidos/llms.txt/route'
 import { listarPostsPublicados } from '@/lib/blog-omnidesign'
 import { modules, formatPreco } from '@/lib/modules'
 import { SEO_SOLUCOES } from '@/lib/seo-solucoes'
 import { SEO_NICHOS } from '@/lib/seo-nichos'
 
-// Mesma mecânica do feed.xml (ver app/feed.xml/route.ts) — path com "."
-// não passa pelo rewrite do proxy.ts, cai direto na raiz da plataforma.
-const DOMAIN_LLMS_TXT: Record<string, () => Promise<Response>> = {
-  'casosesquecidos.com.br': casosEsquecidosLlmsTxt,
-  'www.casosesquecidos.com.br': casosEsquecidosLlmsTxt,
-}
+// Domínios dos Projetos Especiais são desviados na borda (rewrites com
+// `has: host` em next.config.ts): Casos Esquecidos → feed/llms próprios,
+// Dr. João → 404. Aqui só chega host da plataforma, então a rota pode
+// ser estática com ISR — antes lia headers() e rodava função a cada robô.
+export const revalidate = 86400
 
 const BASE_URL = 'https://omnidesign.com.br'
 
@@ -73,25 +70,11 @@ ${listaPosts}
   return new Response(txt, {
     headers: {
       'Content-Type': 'text/plain; charset=utf-8',
-      'Cache-Control': 'public, max-age=0, s-maxage=3600',
+      'Cache-Control': 'public, max-age=0, s-maxage=86400',
     },
   })
 }
 
 export async function GET() {
-  const headersList = await headers()
-  const host = headersList.get('host') || ''
-  const handler = DOMAIN_LLMS_TXT[host]
-  if (handler) return handler()
-
-  // Só hosts da PRÓPRIA plataforma — mesma regra do feed.xml: domínio
-  // customizado de Projeto Especial sem llms.txt próprio continua 404
-  // pra não vazar a marca da Omnidesign pro site do cliente.
-  const isPlatformHost =
-    host === 'omnidesign.com.br' ||
-    host === 'www.omnidesign.com.br' ||
-    host.endsWith('.vercel.app')
-  if (isPlatformHost) return omnidesignLlmsTxt()
-
-  return new Response('Not found', { status: 404 })
+  return omnidesignLlmsTxt()
 }
