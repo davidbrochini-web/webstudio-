@@ -2,8 +2,8 @@ import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { NU, POSTS, fmtData, getPost, getTratamento, nuHref, nuUrl, nuWhats, schemaBreadcrumb } from '@/lib/nurea'
-import { Crumbs, Cta, IconWhats, JsonLd } from '../../_ui'
+import { NU, POSTS, fmtData, getPost, getTratamento, nuHref, nuUrl, schemaBreadcrumb } from '@/lib/nurea'
+import { Crumbs, Cta, IconCal, JsonLd } from '../../_ui'
 
 export const dynamicParams = false
 export function generateStaticParams() {
@@ -83,7 +83,7 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
             Este texto é informativo e não substitui uma avaliação profissional individual. Em situação de emergência, ligue 192 (SAMU) ou 188 (CVV).
           </p>
           <p>
-            <a className="nu-btn nu-btn--primary" href={nuWhats(t?.whatsMsg)} target="_blank" rel="noopener noreferrer"><IconWhats /> Conversar com a Daniele</a>
+            <Link className="nu-btn nu-btn--primary" href={nuHref(t ? `/agendar?assunto=${t.slug}` : '/agendar')}><IconCal /> Marcar uma conversa com a Daniele</Link>
           </p>
         </div>
       </article>

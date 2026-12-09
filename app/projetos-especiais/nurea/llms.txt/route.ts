@@ -23,6 +23,7 @@ export function GET() {
 - Online: psicoterapia por videochamada
 - Em domicílio: reabilitação neuropsicológica em ${NU.cidade} e região, mediante disponibilidade
 - Público: adultos e idosos
+- Agendamento: ${nuUrl('/agendar')} (escolha de assunto, formato, dia e horário; confirmação pelo WhatsApp)
 - Contato: WhatsApp ${NU.telefoneExibicao} — ${nuUrl('/contato')}
 - Não atende por convênio. Não realiza avaliação neuropsicológica (indica profissionais da região).
 

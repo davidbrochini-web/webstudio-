@@ -1,7 +1,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
-import { FAQ_GERAL, NU, POSTS, nuHref, nuWhats, schemaFaq } from '@/lib/nurea'
-import { CardsTratamentos, Cta, FaqList, IconWhats, JsonLd } from './_ui'
+import { FAQ_GERAL, NU, POSTS, nuHref, schemaFaq } from '@/lib/nurea'
+import { CardsTratamentos, Cta, FaqList, IconCal, JsonLd } from './_ui'
 
 export default function NureaHome() {
   return (
@@ -20,9 +20,9 @@ export default function NureaHome() {
               diagnósticos como Alzheimer e Parkinson — e as famílias que cuidam delas.
             </p>
             <div className="nu-btns">
-              <a className="nu-btn nu-btn--primary" href={nuWhats()} target="_blank" rel="noopener noreferrer">
-                <IconWhats /> Agendar primeira conversa
-              </a>
+              <Link className="nu-btn nu-btn--primary" href={nuHref('/agendar')}>
+                <IconCal /> Marcar primeira conversa
+              </Link>
               <Link className="nu-btn nu-btn--ghost" href={nuHref('/#atendimentos')}>Ver atendimentos</Link>
             </div>
             <ul className="nu-chips" aria-label="Formas de atendimento">
@@ -100,6 +100,22 @@ export default function NureaHome() {
         </div>
       </section>
 
+      <section className="nu-sec" style={{ paddingBottom: 0 }}>
+        <div className="nu-wrap">
+          <div className="nu-book">
+            <div>
+              <p className="nu-eyebrow">Agenda</p>
+              <h2>Escolha o melhor horário para você</h2>
+              <p className="nu-muted" style={{ marginTop: '.7rem' }}>Assunto, formato, dia e horário: em menos de um minuto o seu pedido chega pronto para a Daniele confirmar.</p>
+            </div>
+            <div className="nu-book__days" aria-hidden="true">
+              <span>seg<strong>·</strong></span><span>ter<strong>·</strong></span><span>qua<strong>·</strong></span><span>qui<strong>·</strong></span><span>sex<strong>·</strong></span>
+            </div>
+            <Link className="nu-btn nu-btn--primary" href={nuHref('/agendar')}><IconCal /> Marcar horário</Link>
+          </div>
+        </div>
+      </section>
+
       <section className="nu-sec nu-sec--mint">
         <div className="nu-wrap">
           <div className="nu-head">
@@ -109,7 +125,7 @@ export default function NureaHome() {
           <ol className="nu-steps">
             <li>
               <h3>Primeiro contato</h3>
-              <p>Você manda uma mensagem pelo WhatsApp contando, em poucas palavras, o que procura. Combinamos dia, horário e formato.</p>
+              <p>Pela agenda do site você escolhe assunto, formato, dia e horário. O pedido chega pelo WhatsApp e a Daniele confirma.</p>
             </li>
             <li>
               <h3>Entrevista inicial</h3>

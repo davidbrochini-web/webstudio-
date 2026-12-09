@@ -10,6 +10,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: nuUrl('/sobre'), priority: 0.7, changeFrequency: 'monthly' },
     { url: nuUrl('/valores'), priority: 0.7, changeFrequency: 'monthly' },
     { url: nuUrl('/contato'), priority: 0.8, changeFrequency: 'monthly' },
+    { url: nuUrl('/agendar'), priority: 0.8, changeFrequency: 'monthly' },
     { url: nuUrl('/blog'), priority: 0.8, changeFrequency: 'weekly' },
     ...POSTS.map(p => ({ url: nuUrl(`/blog/${p.slug}`), lastModified: p.data, priority: 0.6, changeFrequency: 'yearly' as const })),
   ]

@@ -76,10 +76,11 @@
 
 /* Botões */
 .nu-btn { display: inline-flex; align-items: center; justify-content: center; gap: .6rem; min-height: 3.25rem; padding: .8rem 1.5rem; border-radius: 999px; font-weight: 700; font-size: 1rem; text-decoration: none; border: 2px solid transparent; line-height: 1.2; text-align: center; }
-.nu-site a.nu-btn--primary { background: var(--teal); color: #fff; }
-.nu-site a.nu-btn--primary:active { background: var(--teal-deep); }
+.nu-site .nu-btn--primary { background: var(--teal); color: #fff; }
+.nu-site .nu-btn--primary:active { background: var(--teal-deep); }
 .nu-site a.nu-btn--ghost { border-color: var(--teal); color: var(--teal-deep); background: transparent; }
 .nu-site a.nu-btn--light { background: #fff; color: var(--teal-deep); }
+.nu-site a.nu-btn--onDark { border-color: rgba(255,255,255,.55); color: #fff; background: transparent; }
 .nu-btn svg { width: 1.25rem; height: 1.25rem; flex: none; }
 .nu-btns { display: flex; flex-wrap: wrap; gap: .8rem; }
 .nu-btns .nu-btn { flex: 1 1 14rem; }
@@ -234,3 +235,57 @@
 .nu-site a.nu-fab { position: fixed; right: 1rem; bottom: 1rem; z-index: 40; width: 3.6rem; height: 3.6rem; border-radius: 50%; background: #1FA855; color: #fff; display: flex; align-items: center; justify-content: center; box-shadow: 0 10px 26px rgba(22,48,45,.28); }
 .nu-fab svg { width: 1.9rem; height: 1.9rem; }
 @media (min-width: 62rem) { .nu-site a.nu-fab { display: none; } }
+
+/* ---------- Agendamento ---------- */
+.nu-pagehead--tight { padding-bottom: 1.5rem; }
+.nu-ag { display: grid; gap: 1rem; padding-top: 1rem; }
+.nu-ag__step { border: 1px solid var(--line); background: var(--surface); border-radius: 1.25rem; padding: 1.25rem 1rem 1.25rem; margin: 0; min-width: 0; transition: opacity .2s; }
+.nu-ag__step:disabled { opacity: .45; }
+.nu-ag__step legend { float: left; width: 100%; padding: 0; margin-bottom: 1rem; font-family: var(--font-display); font-size: 1.2rem; font-weight: 500; display: flex; align-items: center; gap: .7rem; }
+.nu-ag__step legend + * { clear: both; }
+.nu-ag__n { flex: none; width: 1.9rem; height: 1.9rem; border-radius: 50%; background: var(--mint); color: var(--teal-deep); font-family: var(--font-body); font-size: .9rem; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; }
+.nu-ag__opts { display: flex; flex-wrap: wrap; gap: .5rem; }
+.nu-ag__opts--col { display: grid; }
+.nu-site .nu-ag__opt { min-height: 2.9rem; padding: .6rem 1rem; border-radius: 999px; border: 1.5px solid var(--line); background: var(--paper); color: var(--ink); font: inherit; font-size: .95rem; font-weight: 600; cursor: pointer; text-align: left; -webkit-tap-highlight-color: transparent; }
+.nu-site .nu-ag__opt[aria-pressed="true"] { background: var(--teal); border-color: var(--teal); color: #fff; }
+.nu-site .nu-ag__opt--wide { border-radius: 1rem; display: grid; gap: .1rem; padding: .85rem 1rem; }
+.nu-ag__opt--wide span { font-weight: 500; font-size: .88rem; color: var(--muted); }
+.nu-ag__opt--wide[aria-pressed="true"] span { color: #D9F1EC; }
+.nu-site .nu-ag__opt--time { min-width: 4.6rem; text-align: center; border-radius: .8rem; }
+.nu-ag__days { display: flex; gap: .5rem; overflow-x: auto; scroll-snap-type: x mandatory; padding: .1rem 0 .6rem; -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
+.nu-site .nu-ag__day { flex: 0 0 4.1rem; scroll-snap-align: start; display: grid; justify-items: center; gap: .05rem; padding: .6rem .2rem; border-radius: 1rem; border: 1.5px solid var(--line); background: var(--paper); color: var(--ink); font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.nu-ag__day span { font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.nu-ag__day strong { font-family: var(--font-display); font-size: 1.45rem; font-weight: 500; line-height: 1.15; }
+.nu-site .nu-ag__day[aria-pressed="true"] { background: var(--teal); border-color: var(--teal); color: #fff; }
+.nu-ag__day[aria-pressed="true"] span { color: #D9F1EC; }
+.nu-ag__times { display: grid; gap: .9rem; margin-top: .9rem; }
+.nu-ag__times .nu-ag__opts { display: grid; grid-template-columns: repeat(4, 1fr); }
+.nu-site .nu-ag__times .nu-ag__opt--time { min-width: 0; padding: .6rem .2rem; }
+.nu-ag__per { font-size: .8rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: .45rem !important; }
+.nu-ag__label { display: block; font-weight: 700; font-size: .92rem; margin-bottom: .4rem; }
+.nu-ag__input { width: 100%; min-height: 3.2rem; border: 1.5px solid var(--line); border-radius: .9rem; padding: .7rem 1rem; font: inherit; font-size: 1.05rem; background: var(--paper); color: var(--ink); }
+.nu-ag__input:focus { outline: 3px solid var(--mint); border-color: var(--teal); }
+.nu-ag__erro { background: var(--blush); color: #7A2E1E; border-radius: .9rem; padding: .8rem 1rem; font-weight: 600; font-size: .95rem; }
+.nu-ag__bar { position: sticky; bottom: 0; z-index: 5; background: linear-gradient(180deg, rgba(251,248,243,0), var(--paper) 22%); padding: 1.4rem 0 1rem; margin-top: .25rem; }
+.nu-site .nu-ag__send { width: 100%; font: inherit; font-weight: 700; font-size: 1.02rem; cursor: pointer; }
+.nu-ag__send[aria-disabled="true"] { opacity: .55; }
+.nu-ag__hint { text-align: center; font-size: .85rem; color: var(--muted); margin-top: .6rem !important; }
+@media (min-width: 40rem) {
+  .nu-ag__step { padding: 1.5rem; }
+  .nu-ag__days { flex-wrap: wrap; overflow: visible; }
+  .nu-ag__times .nu-ag__opts { grid-template-columns: repeat(5, 1fr); }
+  .nu-ag__opts--col { grid-template-columns: repeat(3, 1fr); }
+}
+/* esconde o botão flutuante na própria página de agendamento */
+.nu-site:has(.nu-ag) a.nu-fab { display: none; }
+
+/* Chamada de agenda na home */
+.nu-book { display: grid; gap: 1.25rem; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 1.5rem; padding: 1.5rem; }
+.nu-book__days { display: flex; gap: .45rem; overflow: hidden; }
+.nu-book__days span { flex: 0 0 3.4rem; text-align: center; border: 1.5px solid var(--line); border-radius: .9rem; padding: .5rem 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.nu-book__days strong { display: block; font-family: var(--font-display); font-size: 1.25rem; font-weight: 500; color: var(--ink); letter-spacing: 0; }
+.nu-book__days span:nth-child(2) { background: var(--teal); border-color: var(--teal); color: #D9F1EC; }
+.nu-book__days span:nth-child(2) strong { color: #fff; }
+@media (min-width: 52rem) { .nu-book { grid-template-columns: 1.2fr 1fr auto; padding: 2rem 2.25rem; } }
+
+.nu-site a.nu-aside__alt { display: block; text-align: center; margin-top: .8rem; font-weight: 600; font-size: .92rem; padding: .4rem; }
