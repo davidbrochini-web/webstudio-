@@ -1,10 +1,14 @@
 import type { Metadata } from 'next'
-import { IBM_Plex_Sans, IBM_Plex_Mono } from 'next/font/google'
+import localFont from 'next/font/local'
 import { getSiteEspecial, SITE_URL_BASE } from '@/lib/localdesk'
 import './ld-styles.css'
 
-const plexSans = IBM_Plex_Sans({ subsets: ['latin'], weight: ['400', '500', '600', '700'], variable: '--font-plex', display: 'swap' })
-const plexMono = IBM_Plex_Mono({ subsets: ['latin'], weight: ['400', '500'], variable: '--font-plex-mono', display: 'swap' })
+// Fontes auto-hospedadas (arquivos em app/fonts, subset latin, licença OFL).
+// Antes vinham do Google Fonts (via next/font), baixadas DURANTE o build —
+// isso falhava de forma intermitente no CI e no build local (09/12/2026).
+// Mesmas famílias e mesmas variáveis CSS; nada muda no visual.
+const plexSans = localFont({ src: [{ path: '../../fonts/ibm-plex-sans-latin-wght-normal.woff2', weight: '100 700', style: 'normal' }], variable: '--font-plex', display: 'swap', fallback: ['system-ui', 'arial'] })
+const plexMono = localFont({ src: [{ path: '../../fonts/ibm-plex-mono-latin-400-normal.woff2', weight: '400', style: 'normal' }, { path: '../../fonts/ibm-plex-mono-latin-500-normal.woff2', weight: '500', style: 'normal' }], variable: '--font-plex-mono', display: 'swap', fallback: ['ui-monospace', 'monospace'] })
 
 export async function generateMetadata(): Promise<Metadata> {
   const site = await getSiteEspecial()

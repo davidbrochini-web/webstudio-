@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from 'next'
 import { Suspense } from 'react'
-import { Inter, Space_Grotesk, JetBrains_Mono } from 'next/font/google'
+import localFont from 'next/font/local'
 import './globals.css'
 import { ThemeScript } from '@/components/layout/ThemeScript'
 import GoogleAnalytics from '@/components/layout/GoogleAnalytics'
@@ -24,9 +24,13 @@ import WhatsAppFloat from '@/components/layout/WhatsAppFloat'
 // em páginas que não usam. Onde a fonte É usada (Omnidesign, admin),
 // o navegador busca normalmente ao encontrar o texto — comportamento
 // padrão, sem regressão visual.
-const inter = Inter({ subsets: ['latin'], weight: ['400', '500', '600'], variable: '--font-inter', display: 'swap', preload: false })
-const spaceGrotesk = Space_Grotesk({ subsets: ['latin'], weight: ['500', '600', '700'], variable: '--font-space-grotesk', display: 'swap', preload: false })
-const jetbrainsMono = JetBrains_Mono({ subsets: ['latin'], weight: ['400', '500'], variable: '--font-jetbrains-mono', display: 'swap', preload: false })
+// Fontes auto-hospedadas (arquivos em app/fonts, subset latin, licença OFL).
+// Antes vinham do Google Fonts (via next/font), baixadas DURANTE o build —
+// isso falhava de forma intermitente no CI e no build local (09/12/2026).
+// Mesmas famílias e mesmas variáveis CSS; nada muda no visual.
+const inter = localFont({ src: [{ path: './fonts/inter-latin-wght-normal.woff2', weight: '100 900', style: 'normal' }], variable: '--font-inter', display: 'swap', preload: false, fallback: ['system-ui', 'arial'] })
+const spaceGrotesk = localFont({ src: [{ path: './fonts/space-grotesk-latin-wght-normal.woff2', weight: '300 700', style: 'normal' }], variable: '--font-space-grotesk', display: 'swap', preload: false, fallback: ['system-ui', 'arial'] })
+const jetbrainsMono = localFont({ src: [{ path: './fonts/jetbrains-mono-latin-wght-normal.woff2', weight: '100 800', style: 'normal' }], variable: '--font-jetbrains-mono', display: 'swap', preload: false, fallback: ['ui-monospace', 'monospace'] })
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://omnidesign.com.br'),
