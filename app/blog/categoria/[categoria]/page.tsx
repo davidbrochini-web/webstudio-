@@ -8,7 +8,13 @@ import { listarPostsPublicados } from '@/lib/blog-omnidesign'
 import { slugify } from '@/lib/blog-omnidesign-shared'
 import { CATEGORIAS_BLOG } from '@/lib/blog-categorias'
 
-export const revalidate = 28800 // 8h; salvar no admin e post agendado (via /api/cron/revalidar-casos-esquecidos) atualizam na hora
+export const revalidate = 86400 // 24h (rede de segurança); salvar no admin e post agendado (via /api/cron/revalidar-casos-esquecidos) atualizam na hora
+
+// Lista vazia = nenhuma página gerada no build, mas cada slug vira ISR
+// na primeira visita (sem isso a rota com [param] renderiza a cada request).
+export function generateStaticParams() {
+  return []
+}
 
 export async function generateMetadata(
   { params }: { params: Promise<{ categoria: string }> }

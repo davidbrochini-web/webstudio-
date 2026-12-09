@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { revalidatePath } from 'next/cache'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { normalizarPostsBehold, type InstagramPost } from '@/lib/instagram'
 
@@ -73,6 +74,9 @@ export async function POST(req: NextRequest) {
         .eq('id', feed.id)
     }
   }
+
+  // Home (ISR 24h) mostra o feed: regenera só quando chegou post novo.
+  if (atualizados > 0) revalidatePath('/')
 
   return NextResponse.json({ ok: true, atualizados, falhas })
 }

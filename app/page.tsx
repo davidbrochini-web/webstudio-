@@ -16,9 +16,11 @@ import InstagramFeed from '@/components/sections/InstagramFeed'
 import { getInstagramPosts } from '@/lib/instagram'
 
 // A leitura do feed do Instagram (banco) tornaria a home dinâmica por
-// request — ISR de 1h mantém a página estática e alinha com o cron que
-// atualiza o cache 5x/dia (a home nunca fica mais de ~1h atrás do cache).
-export const revalidate = 3600
+// request. O cron instagram-refresh (5x/dia) chama revalidatePath('/')
+// depois de gravar posts novos, então a home é regenerada só quando o
+// feed muda; 24h é rede de segurança (era 1h → até 24 regenerações/dia
+// disparadas por robô; corte de CPU 19/11/2026).
+export const revalidate = 86400
 
 export default async function Home() {
   const instagramPosts = await getInstagramPosts('omnidesign')

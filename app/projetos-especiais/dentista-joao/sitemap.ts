@@ -1,9 +1,9 @@
 import type { MetadataRoute } from 'next'
-import { createClient } from '@/lib/supabase/server'
+import { createPublicClient } from '@/lib/supabase/public'
 import { SITE_SLUG, SITE_URL_BASE } from '@/lib/dentista-joao'
-// Dinâmico de propósito: consulta ao banco a cada request pra refletir
-// o toggle de indexação e de visibilidade por seção na hora.
-export const dynamic = 'force-dynamic'
+// Cache de 24h; o toggle de indexação/visibilidade no painel revalida
+// o layout do site na hora (editor/actions.ts → revalidateAll).
+export const revalidate = 86400
 
 /**
  * Sitemap dedicado do projeto especial (servido em
@@ -16,7 +16,7 @@ export const dynamic = 'force-dynamic'
  * breve" e não tem por que o Google gastar crawl budget nisso.
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const supabase = await createClient()
+  const supabase = createPublicClient()
   const { data: site } = await supabase
     .from('sites')
     .select('id, seo_indexavel, secao_tratamentos_visivel, secao_cursos_visivel, secao_equipe_visivel, secao_faq_visivel, secao_artigos_visivel')

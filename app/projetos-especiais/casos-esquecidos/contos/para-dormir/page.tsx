@@ -5,7 +5,7 @@ import Footer from '@/components/casos-esquecidos/Footer'
 import CaseCard from '@/components/casos-esquecidos/CaseCard'
 import { getSiteEspecial, getAllContos, SITE_URL_BASE, getBasePath, ogBase } from '@/lib/casos-esquecidos'
 
-export const revalidate = 28800 // ISR 8h (3x/dia). Publicação agendada e edição entram na hora via /api/cron/revalidar-casos-esquecidos (pg_cron horário, só quando há mudança)
+export const revalidate = 604800 // ISR 7 dias (só rede de segurança). Publicação agendada e edição entram na hora via /api/cron/revalidar-casos-esquecidos (pg_cron horário, só quando há mudança) e pelo painel
 
 const TEMAS_ATMOSFERICOS = ['sobrenatural', 'assombracao', 'terror-psicologico']
 const LIMITE_MINUTOS = 10

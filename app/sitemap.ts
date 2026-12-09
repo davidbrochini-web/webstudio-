@@ -1,7 +1,4 @@
 import type { MetadataRoute } from 'next'
-import { headers } from 'next/headers'
-import dentistaJoaoSitemap from '@/app/projetos-especiais/dentista-joao/sitemap'
-import casosEsquecidosSitemap from '@/app/projetos-especiais/casos-esquecidos/sitemap'
 import { listarPostsPublicados } from '@/lib/blog-omnidesign'
 import { slugify } from '@/lib/blog-omnidesign-shared'
 import { niches } from '@/lib/templates'
@@ -10,25 +7,12 @@ import { SEO_SOLUCOES } from '@/lib/seo-solucoes'
 
 const BASE_URL = 'https://omnidesign.com.br'
 
-// Domínios customizados de Projetos Especiais apontam pra essa mesma
-// app Vercel — sem isso, /sitemap.xml em qualquer domínio devolveria
-// sempre o sitemap da plataforma (Omnidesign), nunca o do projeto.
-const DOMAIN_SITEMAPS: Record<string, () => Promise<MetadataRoute.Sitemap>> = {
-  // Domínio antigo (drjoaobucomaxilofacial.com.br) removido em 28/08 —
-  // já é redirect 308 na borda da Vercel, nunca chega aqui.
-  'drjoaovictorpimenta.com.br': dentistaJoaoSitemap,
-  'www.drjoaovictorpimenta.com.br': dentistaJoaoSitemap,
-  'casosesquecidos.com.br': casosEsquecidosSitemap,
-  'www.casosesquecidos.com.br': casosEsquecidosSitemap,
-}
-
-export const dynamic = 'force-dynamic'
+// Sitemap da plataforma (omnidesign.com.br). Os domínios dos Projetos
+// Especiais recebem o sitemap próprio via rewrite na borda (next.config.ts),
+// por isso aqui não se lê o host e a rota fica estática com ISR.
+export const revalidate = 86400
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const host = (await headers()).get('host')?.replace(/:\d+$/, '') ?? ''
-  const custom = DOMAIN_SITEMAPS[host]
-  if (custom) return custom()
-
   const posts = await listarPostsPublicados()
   const categorias = Array.from(new Set(posts.filter(p => p.categoria).map(p => slugify(p.categoria!))))
 

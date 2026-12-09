@@ -8,6 +8,10 @@ import ContatoForm from '@/components/dentista-joao/ContatoForm'
 import { texto } from '@/lib/textos-customizados'
 import { ogPagina, tituloLegivel } from '@/lib/dentista-joao-seo'
 
+// Dinâmica de propósito: horários ocupados da agenda (contato) e área
+// do paciente precisam ser lidos na hora.
+export const dynamic = 'force-dynamic'
+
 export async function generateMetadata(): Promise<Metadata> {
   const site = await getSiteEspecial()
   return {

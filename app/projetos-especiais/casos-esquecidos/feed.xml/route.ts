@@ -1,6 +1,6 @@
 import { getSiteEspecial, getAllContos, imagemAbsoluta, SITE_URL_BASE } from '@/lib/casos-esquecidos'
 
-export const revalidate = 28800 // ISR 8h; mudanças entram via /api/cron/revalidar-casos-esquecidos
+export const revalidate = 604800 // ISR 7 dias (rede de segurança); mudanças entram via /api/cron/revalidar-casos-esquecidos
 
 function escapeXml(str: string): string {
   return str

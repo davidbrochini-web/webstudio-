@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server'
+import { createPublicClient } from '@/lib/supabase/public'
 import type { BlogPostOmnidesign } from '@/lib/blog-omnidesign-shared'
 
 export type { BlogPostOmnidesign } from '@/lib/blog-omnidesign-shared'
@@ -25,7 +26,8 @@ export interface BlogPostResumo {
  * título+resumo deixava a página visivelmente mais lenta à toa.
  */
 export async function listarPostsPublicados(): Promise<BlogPostResumo[]> {
-  const supabase = await createClient()
+  // Client público (sem cookies): sem isso a rota vira dinâmica e o ISR do /blog não vale (achado 18/11)
+  const supabase = createPublicClient()
   const { data } = await supabase
     .from('blog_posts_omnidesign')
     .select('id, slug, titulo, resumo, categoria, capa_url, capa_alt, publicado_em, updated_at')
@@ -34,7 +36,8 @@ export async function listarPostsPublicados(): Promise<BlogPostResumo[]> {
 }
 
 export async function buscarPostPorSlug(slug: string): Promise<BlogPostOmnidesign | null> {
-  const supabase = await createClient()
+  // Client público (sem cookies): sem isso a rota vira dinâmica e o ISR do /blog não vale (achado 18/11)
+  const supabase = createPublicClient()
   const { data } = await supabase
     .from('blog_posts_omnidesign')
     .select('*')

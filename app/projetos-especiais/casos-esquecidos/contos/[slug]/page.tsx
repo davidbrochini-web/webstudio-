@@ -9,7 +9,7 @@ import { getSiteEspecial, getContoBySlug, getAllContos, getContosRelacionados, g
 import SectionBg from '@/components/casos-esquecidos/SectionBg'
 import { getTema } from '@/lib/temas-casos-esquecidos'
 
-export const revalidate = 28800 // ISR 8h (3x/dia). Publicação agendada e edição entram na hora via /api/cron/revalidar-casos-esquecidos (pg_cron horário, só quando há mudança)
+export const revalidate = 604800 // ISR 7 dias (só rede de segurança). Publicação agendada e edição entram na hora via /api/cron/revalidar-casos-esquecidos (pg_cron horário, só quando há mudança) e pelo painel
 
 export async function generateStaticParams() {
   // Defensivo: se as env vars do Supabase não estiverem disponíveis no

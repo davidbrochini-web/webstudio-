@@ -4,6 +4,10 @@ import PageShell from '@/components/dentista-joao/PageShell'
 import PageBanner from '@/components/dentista-joao/PageBanner'
 import MeusAgendamentos from '@/components/dentista-joao/MeusAgendamentos'
 
+// Dinâmica de propósito: horários ocupados da agenda (contato) e área
+// do paciente precisam ser lidos na hora.
+export const dynamic = 'force-dynamic'
+
 export async function generateMetadata(): Promise<Metadata> {
   return {
     title: 'Meus Agendamentos',
