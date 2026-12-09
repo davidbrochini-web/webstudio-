@@ -1,11 +1,15 @@
 import type { Metadata } from 'next'
-import { Cinzel, EB_Garamond, JetBrains_Mono } from 'next/font/google'
+import localFont from 'next/font/local'
 import { getSiteEspecial, SITE_URL_BASE } from '@/lib/casos-esquecidos'
 import './ce-styles.css'
 
-const cinzel = Cinzel({ subsets: ['latin'], weight: ['500', '600', '700'], variable: '--font-cinzel', display: 'optional' })
-const garamond = EB_Garamond({ subsets: ['latin'], weight: ['400', '500'], style: ['normal', 'italic'], variable: '--font-garamond', display: 'swap' })
-const mono = JetBrains_Mono({ subsets: ['latin'], weight: ['400', '500'], variable: '--font-mono-var', display: 'swap' })
+// Fontes auto-hospedadas (arquivos em app/fonts, subset latin, licença OFL).
+// Antes vinham do Google Fonts (via next/font), baixadas DURANTE o build —
+// isso falhava de forma intermitente no CI e no build local (09/12/2026).
+// Mesmas famílias e mesmas variáveis CSS; nada muda no visual.
+const cinzel = localFont({ src: [{ path: '../../fonts/cinzel-latin-wght-normal.woff2', weight: '400 900', style: 'normal' }], variable: '--font-cinzel', display: 'optional', fallback: ['georgia', 'serif'] })
+const garamond = localFont({ src: [{ path: '../../fonts/eb-garamond-latin-wght-normal.woff2', weight: '400 800', style: 'normal' }, { path: '../../fonts/eb-garamond-latin-wght-italic.woff2', weight: '400 800', style: 'italic' }], variable: '--font-garamond', display: 'swap', fallback: ['georgia', 'serif'] })
+const mono = localFont({ src: [{ path: '../../fonts/jetbrains-mono-latin-wght-normal.woff2', weight: '100 800', style: 'normal' }], variable: '--font-mono-var', display: 'swap', fallback: ['ui-monospace', 'monospace'] })
 
 export async function generateMetadata(): Promise<Metadata> {
   const site = await getSiteEspecial()
