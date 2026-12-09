@@ -21,7 +21,7 @@ export default function Termos() {
       <p>
         A Omnidesign cria e hospeda sites e sistemas para pequenos e médios negócios. O Painel é a área logada em que o
         cliente edita o conteúdo do site, acompanha contatos, agenda e resultados, e visualiza relatórios de marketing,
-        incluindo dados de Google Ads e Google Analytics quando autorizados.
+        incluindo dados de Google Ads, Google Analytics e Google Search Console quando autorizados.
       </p>
 
       <h2>2. Conta e acesso</h2>
@@ -42,7 +42,7 @@ export default function Termos() {
 
       <h2>4. Integrações com o Google</h2>
       <p>
-        A conexão com Google Ads e Google Analytics só é feita com a autorização do cliente e pode ser revogada por ele
+        A conexão com Google Ads, Google Analytics e Google Search Console só é feita com a autorização do cliente e pode ser revogada por ele
         a qualquer momento (ver a{' '}
         <Link href="/privacidade">Política de Privacidade</Link>). O uso dessas contas continua sujeito aos termos do
         próprio Google. Ações sobre campanhas (ativar, pausar, ajustar) são executadas a pedido do cliente; o
