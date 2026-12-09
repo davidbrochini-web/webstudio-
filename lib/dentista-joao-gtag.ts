@@ -1,7 +1,7 @@
 // Rastreamento de conversão do Google Ads — site Dr. João Victor Pimenta.
 // Tag base: config AW feito em components/layout/GoogleAnalytics.tsx (ADS_POR_HOST); eventos disparados nos pontos de conversão:
 // - Envio do formulário de agendamento (AgendamentoForm)
-// - Clique no botão flutuante de WhatsApp (WhatsAppFloat)
+// - Clique no botão flutuante de WhatsApp (WhatsAppFloat) e no WhatsApp das páginas de tratamento (WhatsAppLink)
 
 export const GADS_TAG_ID = 'AW-11027488126'
 export const CONV_AGENDAMENTO = 'AW-11027488126/tGVkCKvP_u8cEP66qIop'
