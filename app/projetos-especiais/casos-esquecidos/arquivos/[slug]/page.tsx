@@ -69,9 +69,12 @@ export default async function DocumentarioPage({ params }: { params: Promise<{ s
   const imagemAbs = imagemAbsoluta(doc.imagem_url)
   const url = `${SITE_URL_BASE}/arquivos/${doc.slug}`
 
-  // Article + `about` com o acontecimento real (Event). É o que liga a
-  // página à entidade do caso no Knowledge Graph (busca por "Passo
-  // Dyatlov", "Mary Celeste" etc.) e o que respostas de IA citam.
+  // Article + `about` com o acontecimento real. Antes era `Event`, mas o
+  // Google trata todo Event como evento com ingresso/data futura e passou
+  // a cobrar eventStatus/offers/organizer (alerta do Search Console em
+  // 10/12). Um caso histórico não é evento: vai como Thing, e o lugar e o
+  // ano entram no próprio Article (contentLocation/temporalCoverage) — a
+  // ligação com a entidade do caso no Knowledge Graph continua.
   const schemaJson = JSON.stringify({
     '@context': 'https://schema.org',
     '@type': 'Article',
@@ -80,7 +83,9 @@ export default async function DocumentarioPage({ params }: { params: Promise<{ s
     headline: doc.titulo,
     alternativeHeadline: numeroArquivo(doc.numero),
     description: doc.resumo,
-    about: { '@type': 'Event', name: doc.caso, startDate: String(doc.ano_caso), location: { '@type': 'Place', name: doc.local_caso } },
+    about: { '@type': 'Thing', name: doc.caso, description: `${doc.caso} — ${doc.local_caso}, ${doc.ano_caso}` },
+    contentLocation: { '@type': 'Place', name: doc.local_caso },
+    temporalCoverage: String(doc.ano_caso),
     author: { '@type': 'Person', name: 'D. Broch', url: `${SITE_URL_BASE}/sobre` },
     publisher: { '@type': 'Person', name: 'D. Broch', url: `${SITE_URL_BASE}/sobre` },
     url,
