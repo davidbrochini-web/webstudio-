@@ -10,6 +10,9 @@ export default function Footer({ base }: { base: string }) {
           <a href="https://www.instagram.com/db.casosesquecidos/" target="_blank" rel="noopener">Instagram</a>
           <Link href={`${base}/contos`}>Contos</Link>
           <Link href={`${base}/livros-de-terror-gratis`}>Ler grátis</Link>
+          <Link href={`${base}/contos/curtos`}>Histórias curtas</Link>
+          <Link href={`${base}/creepypasta-brasileira`}>Creepypasta</Link>
+          <Link href={`${base}/arquivos`}>Casos reais</Link>
           <Link href={`${base}/sobre`}>O Autor</Link>
           <Link href={`${base}/#apoio`}>Pix</Link>
           <Link href="/login">Login</Link>
