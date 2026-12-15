@@ -10,8 +10,10 @@ export const revalidate = 604800 // ISR 7 dias (só rede de segurança). Publica
 const TEMAS_CREEPYPASTA = ['terror-tecnologico', 'lendas-urbanas']
 
 export const metadata: Metadata = {
-  title: 'Creepypasta Brasileira', // ≤60 c/ template
-  description: 'Creepypasta brasileira de verdade: contos de terror sobre grupos misteriosos, vídeos que não deviam existir e lendas urbanas nacionais. Grátis, sem cadastro.',
+  // 15/12: 96 impressões/semana e 2 cliques para "creepypasta brasil(eira)".
+  // Título passa a responder a intenção (ler, grátis) e a descrição repete o termo buscado.
+  title: { absolute: 'Creepypasta Brasileira: Histórias de Terror para Ler Grátis' },
+  description: 'Creepypasta brasil para ler online: histórias de terror brasileiras completas sobre grupos de WhatsApp, vídeos amaldiçoados e lendas urbanas. Grátis, sem cadastro.',
   alternates: { canonical: `${SITE_URL_BASE}/creepypasta-brasileira` },
   robots: { index: true, follow: true, 'max-image-preview': 'large' } as Metadata['robots'],
   openGraph: {
@@ -70,7 +72,7 @@ export default async function CreepypastaBrasileiraPage() {
           </nav>
           <div className="section-head">
             <span className="eyebrow">Terror da internet — {selecionados.length} casos</span>
-            <h1>Creepypasta brasileira</h1>
+            <h1>Creepypasta brasileira: histórias de terror para ler</h1>
             <p>O medo que nasce em grupo de WhatsApp sem nome, em vídeo que chegou de contato que não devia existir, em lenda urbana que todo mundo jura ter acontecido com um primo de alguém. Creepypasta, à brasileira.</p>
           </div>
           <div className="lore" style={{ maxWidth: '68ch', marginBottom: '2.5rem' }}>

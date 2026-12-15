@@ -27,10 +27,18 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const doc = await getDocumentarioBySlug(site.id, slug)
   if (!doc) return {}
   const ogImage = imagemAbsoluta(doc.imagem_url)
-  const titulo = `${doc.caso} (${doc.ano_caso}): o que aconteceu?`
+  // 15/12: casos reais tinham impressões (Dyatlov 52, Flannan 36) e ~0 cliques.
+  // O título usava o nome formal do caso ("Desaparecimento dos faroleiros
+  // das Ilhas Flannan (1900): o que aconteceu?") — longo, cortado na busca e
+  // diferente do que as pessoas digitam. Agora usa o título editorial (que já
+  // começa pelo termo buscado) + ano quando couber em 60. A descrição abre
+  // com o fato (1ª frase do resumo) e deixa claro que é caso real.
+  const comAno = `${doc.titulo} (${doc.ano_caso})`
+  const titulo = comAno.length <= 60 ? comAno : doc.titulo.length <= 60 ? doc.titulo : `${doc.caso} (${doc.ano_caso}): o que aconteceu?`
+  const fato = doc.resumo.split(/(?<=\.)\s/)[0]
   return {
     title: { absolute: titulo },
-    description: metaDescricao(doc.resumo),
+    description: metaDescricao(`${fato} Caso real: o que se sabe, as teorias e o que ainda não tem explicação.`, 158),
     keywords: doc.palavras_chave,
     robots: { index: true, follow: true, 'max-image-preview': 'large' } as Metadata['robots'],
     openGraph: {

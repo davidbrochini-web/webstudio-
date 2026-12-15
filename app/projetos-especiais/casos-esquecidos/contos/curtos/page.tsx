@@ -20,8 +20,9 @@ function minutosDe(tempoLeitura: string | null): number {
 }
 
 export const metadata: Metadata = {
-  title: 'Contos de Terror Curtos para Ler Rápido', // ≤60 c/ template
-  description: `Contos de terror curtos, de até ${LIMITE_MINUTOS} minutos de leitura, grátis e completos — pra quem quer um susto rápido sem compromisso.`,
+  // 15/12: buscas "histórias de terror curtas para ler" (18+9 impressões) caíam na home.
+  title: { absolute: 'Histórias de Terror Curtas para Ler Online Grátis' },
+  description: `Histórias de terror curtas para ler online: contos completos de até ${LIMITE_MINUTOS} minutos, grátis e sem cadastro — pra quem quer um susto rápido.`,
   alternates: { canonical: `${SITE_URL_BASE}/contos/curtos` },
   robots: { index: true, follow: true, 'max-image-preview': 'large' } as Metadata['robots'],
   openGraph: {
@@ -81,7 +82,7 @@ export default async function ContosCurtosPage() {
           </nav>
           <div className="section-head">
             <span className="eyebrow">Leitura rápida — {curtos.length} casos</span>
-            <h1>Contos de terror curtos</h1>
+            <h1>Histórias de terror curtas para ler</h1>
             <p>Histórias completas de até {LIMITE_MINUTOS} minutos de leitura. Sem enrolação, sem cadastro — dá pra ler inteiro na fila do ônibus e já sair arrependido.</p>
           </div>
           <div className="case-grid">

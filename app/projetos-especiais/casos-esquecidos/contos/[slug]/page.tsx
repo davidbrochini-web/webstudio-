@@ -218,6 +218,18 @@ export default async function ContoPage({ params }: { params: Promise<{ slug: st
         </section>
       )}
 
+      {/* Links internos para as páginas de entrada (15/12): ajudam o Google a
+          descobrir/valorizar as páginas ainda não indexadas e levam o leitor
+          pra próxima leitura. */}
+      <nav className="container tema-tags" aria-label="Explore o arquivo" style={{ marginTop: '2rem' }}>
+        <span className="eyebrow" style={{ width: '100%' }}>Explore o arquivo</span>
+        <Link href={`${base}/contos/curtos`} className="tema-tag">Histórias de terror curtas</Link>
+        <Link href={`${base}/creepypasta-brasileira`} className="tema-tag">Creepypasta brasileira</Link>
+        <Link href={`${base}/contos/brasileiros`} className="tema-tag">Contos brasileiros</Link>
+        <Link href={`${base}/contos/para-dormir`} className="tema-tag">Pra ler antes de dormir</Link>
+        <Link href={`${base}/arquivos`} className="tema-tag">Casos reais</Link>
+      </nav>
+
       <div className="story-end">
         <span className="eyebrow">Gostou deste caso?</span>
         <p style={{ color: 'var(--paper-dim)' }}>Os contos são gratuitos, mas levam tempo pra escrever. Se este te tirou o sono, considere apoiar o trabalho.</p>
