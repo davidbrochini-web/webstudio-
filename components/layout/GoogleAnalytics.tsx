@@ -60,6 +60,25 @@ if (process.env.NODE_ENV !== 'production') {
   }
 }
 
+/**
+ * Tráfego interno (18/12): as visitas ao painel (/admin, /app, /login)
+ * entravam no GA4 dos sites — no Casos Esquecidos eram ~90 pageviews de um
+ * usuário só, misturadas às dos leitores. Duas regras, sem configuração:
+ * 1) páginas do painel nunca geram page_view;
+ * 2) o navegador que abre o painel fica marcado como interno (localStorage)
+ *    e deixa de ser medido também nas páginas públicas — quem administra o
+ *    site não conta como visitante. Vale por navegador; pra voltar a medir,
+ *    apagar a chave abaixo no localStorage.
+ */
+const CHAVE_INTERNO = 'ws_trafego_interno'
+const ehPainel = (path: string) => /^\/(admin|app|login)(\/|$)/.test(path)
+function navegadorInterno(): boolean {
+  try { return window.localStorage.getItem(CHAVE_INTERNO) === '1' } catch { return false }
+}
+function marcarInterno() {
+  try { window.localStorage.setItem(CHAVE_INTERNO, '1') } catch { /* storage bloqueado: só não marca */ }
+}
+
 declare global {
   interface Window {
     dataLayer: unknown[]
@@ -82,7 +101,8 @@ function PageViewTracker({ pronto }: { pronto: boolean }) {
     // `pronto` (setado no onLoad do script de init) entra como
     // dependência, então o pageview inicial dispara assim que o gtag
     // fica disponível, não só nas navegações seguintes.
-    if (!pronto || typeof window.gtag !== 'function') return
+    if (ehPainel(pathname)) { marcarInterno(); return }
+    if (!pronto || typeof window.gtag !== 'function' || navegadorInterno()) return
     const query = searchParams.toString()
     window.gtag('event', 'page_view', {
       page_path: query ? `${pathname}?${query}` : pathname,
@@ -107,6 +127,9 @@ export default function GoogleAnalytics() {
     const host = window.location.hostname
     const id = GA_POR_HOST[host]
     if (!id) return
+    // Painel ou navegador de quem administra: não carrega nem a biblioteca.
+    if (ehPainel(window.location.pathname)) { marcarInterno(); return }
+    if (navegadorInterno()) return
     // Fila do gtag criada JÁ no mount (custo zero: sem rede, sem CPU).
     // Só a biblioteca (gtag.js) é que espera interação/4s. Isso garante
     // que uma conversão disparada no primeiro clique (ex: WhatsApp,
