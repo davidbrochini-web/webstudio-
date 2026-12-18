@@ -83,6 +83,9 @@ export default async function CreepypastaBrasileiraPage() {
               <CaseCard key={conto.id} conto={conto} prefix={`${base}/contos`} priority={i < 3} />
             ))}
           </div>
+          <div style={{ textAlign: 'center', marginTop: '2.5rem' }}>
+            <Link className="btn btn-ghost" href={`${base}/lendas`}>Quer saber de onde vêm as lendas? Veja as lendas explicadas</Link>
+          </div>
           {selecionados.length === 0 && (
             <p style={{ color: 'var(--paper-dim)' }}>Nenhum caso deste tipo ainda — <Link href={`${base}/contos`}>veja o arquivo completo</Link>.</p>
           )}
