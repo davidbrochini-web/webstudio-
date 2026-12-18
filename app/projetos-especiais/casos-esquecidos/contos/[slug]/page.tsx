@@ -241,6 +241,7 @@ export default async function ContoPage({ params }: { params: Promise<{ slug: st
         {lenda && <Link href={`${base}/lendas/${lenda.slug}`} className="tema-tag">A lenda por trás deste caso</Link>}
         <Link href={`${base}/contos/curtos`} className="tema-tag">Histórias de terror curtas</Link>
         <Link href={`${base}/creepypasta-brasileira`} className="tema-tag">Creepypasta brasileira</Link>
+        <Link href={`${base}/lendas`} className="tema-tag">Lendas urbanas explicadas</Link>
         <Link href={`${base}/contos/brasileiros`} className="tema-tag">Contos brasileiros</Link>
         <Link href={`${base}/contos/para-dormir`} className="tema-tag">Pra ler antes de dormir</Link>
         <Link href={`${base}/arquivos`} className="tema-tag">Casos reais</Link>

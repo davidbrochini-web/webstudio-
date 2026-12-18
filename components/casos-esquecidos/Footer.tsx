@@ -12,6 +12,7 @@ export default function Footer({ base }: { base: string }) {
           <Link href={`${base}/livros-de-terror-gratis`}>Ler grátis</Link>
           <Link href={`${base}/contos/curtos`}>Histórias curtas</Link>
           <Link href={`${base}/creepypasta-brasileira`}>Creepypasta</Link>
+          <Link href={`${base}/lendas`}>Lendas</Link>
           <Link href={`${base}/arquivos`}>Casos reais</Link>
           <Link href={`${base}/sobre`}>O Autor</Link>
           <Link href={`${base}/#apoio`}>Pix</Link>

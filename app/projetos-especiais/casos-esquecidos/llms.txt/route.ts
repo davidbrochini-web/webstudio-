@@ -1,5 +1,6 @@
 import { getSiteEspecial, getAllContos, SITE_URL_BASE } from '@/lib/casos-esquecidos'
 import { getAllDocumentarios } from '@/lib/documentarios'
+import { getAllLendas } from '@/lib/lendas'
 
 export const revalidate = 604800 // ISR 7 dias (rede de segurança); mudanças entram via /api/cron/revalidar-casos-esquecidos
 
@@ -11,6 +12,11 @@ export async function GET() {
   const listaDocs = docs.length
     ? docs.map(d => `- [${d.titulo}](${SITE_URL_BASE}/arquivos/${d.slug}): ${d.caso}, ${d.local_caso}, ${d.ano_caso}. ${d.resumo}`).join('\n')
     : '- (primeiros arquivos em breve)'
+
+  const lendas = await getAllLendas(site.id)
+  const secaoLendas = lendas.length
+    ? `\n## Lendas urbanas e creepypastas explicadas\n\nPáginas de referência sobre as lendas que inspiraram contos do arquivo: o que é a lenda, como funciona, de onde veio e o que tem de verdade.\n\n${lendas.map(l => `- [${l.nome}](${SITE_URL_BASE}/lendas/${l.slug}): ${l.resumo}`).join('\n')}\n`
+    : ''
 
   const listaContos = ordenados
     .map(c => `- [${c.titulo}](${SITE_URL_BASE}/contos/${c.slug}): ${c.resumo}`)
@@ -31,7 +37,7 @@ ${listaContos}
 Série de documentários sobre casos reais inexplicáveis com mais de 50 anos. Cada texto apresenta os fatos documentados (datas, nomes, laudos, testemunhas) e as teorias existentes; a parte final é uma interpretação ficcional do narrador, o Observador, e está sinalizada como ficção no próprio texto.
 
 ${listaDocs}
-
+${secaoLendas}
 ## Páginas principais
 
 - [Casos reais inexplicáveis](${SITE_URL_BASE}/arquivos): arquivo dos documentários do Observador
@@ -42,6 +48,7 @@ ${listaDocs}
 - [Contos de terror brasileiros](${SITE_URL_BASE}/contos/brasileiros): terror ambientado no Brasil real
 - [Contos para ler antes de dormir](${SITE_URL_BASE}/contos/para-dormir): seleção atmosférica, sem criaturas explícitas
 - [Creepypasta brasileira](${SITE_URL_BASE}/creepypasta-brasileira): terror da internet e lendas urbanas nacionais
+- [Lendas urbanas explicadas](${SITE_URL_BASE}/lendas): origem e funcionamento de cada lenda, com o conto inspirado nela
 - [Sobre o autor](${SITE_URL_BASE}/sobre): D. Broch, autor brasileiro de terror psicológico
 - [Feed RSS](${SITE_URL_BASE}/feed.xml): assinatura dos contos mais recentes
 
