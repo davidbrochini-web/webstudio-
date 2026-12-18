@@ -24,9 +24,16 @@ export async function generateMetadata(): Promise<Metadata> {
     ],
     // Verificação do Google Search Console — mesmo padrão do GA4: um
     // token por domínio, nunca o global da Omnidesign.
-    verification: process.env.NEXT_PUBLIC_GSC_VERIFICATION_CASOS_ESQUECIDOS
-      ? { google: process.env.NEXT_PUBLIC_GSC_VERIFICATION_CASOS_ESQUECIDOS }
-      : undefined,
+    // Bing Webmaster Tools (18/12): o Bing traz ~3x mais sessões que o Google
+    // (GA4, 90 dias) e alimenta Yahoo, DuckDuckGo e a busca do ChatGPT. O
+    // código é público (sai no <head>) e não pode ser removido depois de
+    // verificado, por isso fica fixo aqui em vez de env var.
+    verification: {
+      ...(process.env.NEXT_PUBLIC_GSC_VERIFICATION_CASOS_ESQUECIDOS
+        ? { google: process.env.NEXT_PUBLIC_GSC_VERIFICATION_CASOS_ESQUECIDOS }
+        : {}),
+      other: { 'msvalidate.01': '2E7FE81FDFD766253CF791C0A9E83A9E' },
+    },
     robots: { index: site.seo_indexavel, follow: site.seo_indexavel },
     alternates: {
       canonical: SITE_URL_BASE,
