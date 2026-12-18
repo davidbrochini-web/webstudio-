@@ -37,8 +37,15 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const ogImage = imagemAbsoluta(conto.imagem_url)
   // hreflang só quando existe tradução publicada e revisada
   const en = await getStoryDoConto(site.id, conto.id)
+  // 18/12: o título era "{título} — Caso Nº 0NN". O número ninguém busca, e
+  // com as páginas de lenda (/lendas) o conto e a lenda disputavam a mesma
+  // busca (ex.: "ritual do elevador"). "Conto de Terror" separa a intenção
+  // (história x explicação) e põe no título o termo que as pessoas digitam.
+  // O número do caso continua no cabeçalho da página e no JSON-LD.
+  // Com o sufixo do site o limite é ~60: título longo sai sem o sufixo.
+  const tituloSeo = `${conto.titulo} — Conto de Terror`
   return {
-    title: `${conto.titulo} — Caso Nº ${String(conto.numero).padStart(3, '0')}`,
+    title: `${tituloSeo} | Casos Esquecidos`.length <= 60 ? tituloSeo : { absolute: tituloSeo },
     description: metaDescricao(conto.resumo),
     robots: { index: true, follow: true, 'max-image-preview': 'large' } as Metadata['robots'],
     openGraph: {
