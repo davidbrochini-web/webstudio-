@@ -5,8 +5,9 @@ import { notFound } from 'next/navigation'
 import Header from '@/components/casos-esquecidos/Header'
 import Footer from '@/components/casos-esquecidos/Footer'
 import DocCard from '@/components/casos-esquecidos/DocCard'
+import CaseCard from '@/components/casos-esquecidos/CaseCard'
 import SectionBg from '@/components/casos-esquecidos/SectionBg'
-import { getSiteEspecial, imagemAbsoluta, htmlToText, SITE_URL_BASE, getBasePath, ogBase, metaDescricao, dataModificacao } from '@/lib/casos-esquecidos'
+import { getSiteEspecial, getAllContos, emRodizio, imagemAbsoluta, htmlToText, SITE_URL_BASE, getBasePath, ogBase, metaDescricao, dataModificacao } from '@/lib/casos-esquecidos'
 import { getAllDocumentarios, getDocumentarioBySlug, numeroArquivo } from '@/lib/documentarios'
 
 export const revalidate = 604800 // ISR 7 dias (só rede de segurança). Publicação agendada e edição entram na hora via /api/cron/revalidar-casos-esquecidos (pg_cron horário, só quando há mudança) e pelo painel
@@ -70,7 +71,13 @@ export default async function DocumentarioPage({ params }: { params: Promise<{ s
   const doc = await getDocumentarioBySlug(site.id, slug)
   if (!doc) notFound()
 
-  const outros = (await getAllDocumentarios(site.id)).filter(d => d.id !== doc.id).slice(-3).reverse()
+  // "Leia a seguir" (18/12): antes eram sempre os 3 arquivos mais novos (os
+  // antigos ficavam sem link) e nenhum conto. Agora: os 2 arquivos seguintes
+  // a este, em rodízio, + 1 conto, também em rodízio pelo número do arquivo.
+  const [todosDocs, contos] = await Promise.all([getAllDocumentarios(site.id), getAllContos(site.id)])
+  const demais = todosDocs.filter(d => d.id !== doc.id)
+  const outros = emRodizio(demais, Math.max(0, demais.findIndex(d => d.numero > doc.numero)), 2)
+  const contoSugerido = emRodizio(contos, doc.numero * 3, 1)[0]
   const dataFormatada = new Date(doc.data_publicacao).toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric', timeZone: 'America/Sao_Paulo' })
   const wordCount = htmlToText(doc.texto_html).split(/\s+/).filter(Boolean).length
   const minutos = Number((doc.tempo_leitura || '').match(/\d+/)?.[0] || Math.max(1, Math.round(wordCount / 200)))
@@ -146,11 +153,12 @@ export default async function DocumentarioPage({ params }: { params: Promise<{ s
 
       <article className="story-body" dangerouslySetInnerHTML={{ __html: doc.texto_html }} />
 
-      {outros.length > 0 && (
-        <section className="container related-cases">
-          <span className="eyebrow">Outros arquivos do Observador</span>
+      {(outros.length > 0 || contoSugerido) && (
+        <section className="container related-cases" aria-label="Leia a seguir">
+          <span className="eyebrow">Leia a seguir</span>
           <div className="case-grid">
             {outros.map(d => <DocCard key={d.id} doc={d} />)}
+            {contoSugerido && <CaseCard conto={contoSugerido} prefix={`${base}/contos`} />}
           </div>
         </section>
       )}

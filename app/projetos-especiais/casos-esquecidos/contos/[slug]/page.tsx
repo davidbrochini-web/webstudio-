@@ -5,9 +5,11 @@ import { notFound } from 'next/navigation'
 import Header from '@/components/casos-esquecidos/Header'
 import Footer from '@/components/casos-esquecidos/Footer'
 import CaseCard from '@/components/casos-esquecidos/CaseCard'
-import { getSiteEspecial, getContoBySlug, getAllContos, getContosRelacionados, getContoAdjacente, imagemAbsoluta, htmlToText, SITE_URL_BASE, getBasePath, ogBase, metaDescricao, dataModificacao } from '@/lib/casos-esquecidos'
+import DocCard from '@/components/casos-esquecidos/DocCard'
+import { getSiteEspecial, getContoBySlug, getAllContos, getContosRelacionados, getContoAdjacente, emRodizio, imagemAbsoluta, htmlToText, SITE_URL_BASE, getBasePath, ogBase, metaDescricao, dataModificacao } from '@/lib/casos-esquecidos'
 import SectionBg from '@/components/casos-esquecidos/SectionBg'
 import { getTema } from '@/lib/temas-casos-esquecidos'
+import { getAllDocumentarios } from '@/lib/documentarios'
 import { getStoryDoConto, EN_URL, EN_BASE } from '@/lib/casos-esquecidos-en'
 
 export const revalidate = 604800 // ISR 7 dias (só rede de segurança). Publicação agendada e edição entram na hora via /api/cron/revalidar-casos-esquecidos (pg_cron horário, só quando há mudança) e pelo painel
@@ -69,12 +71,19 @@ export default async function ContoPage({ params }: { params: Promise<{ slug: st
   const conto = await getContoBySlug(site.id, slug)
   if (!conto) notFound()
 
-  const [relacionados, anterior, proximo, en] = await Promise.all([
-    getContosRelacionados(site.id, conto.temas || [], conto.numero, 3),
+  const [relacionados, anterior, proximo, en, docs] = await Promise.all([
+    getContosRelacionados(site.id, conto.temas || [], conto.numero, 2),
     getContoAdjacente(site.id, conto.numero, 'anterior'),
     getContoAdjacente(site.id, conto.numero, 'proximo'),
     getStoryDoConto(site.id, conto.id),
+    getAllDocumentarios(site.id),
   ])
+  // "Leia a seguir" (18/12): 2 contos do mesmo tema + 1 caso real, logo
+  // depois do texto. O Analytics mostrou que o leitor entra pela home/lista
+  // e lê ~4 páginas por visita; o fim do conto é o melhor ponto pra indicar
+  // a próxima leitura, e os casos reais quase não recebiam visita vinda dos
+  // contos. O caso real roda pelo número do conto (todos recebem links).
+  const casoReal = emRodizio(docs, conto.numero, 1)[0]
 
   // data_publicacao é a data real em que o caso ficou público (contos
   // agendados são inseridos no banco dias antes — created_at seria a
@@ -192,6 +201,16 @@ export default async function ContoPage({ params }: { params: Promise<{ slug: st
         dangerouslySetInnerHTML={{ __html: conto.texto_html }}
       />
 
+      {(relacionados.length > 0 || casoReal) && (
+        <section className="container related-cases" aria-label="Leia a seguir">
+          <span className="eyebrow">Leia a seguir</span>
+          <div className="case-grid">
+            {relacionados.map(r => <CaseCard key={r.slug} conto={r} prefix={`${base}/contos`} />)}
+            {casoReal && <DocCard doc={casoReal} />}
+          </div>
+        </section>
+      )}
+
       {(anterior || proximo) && (
         <nav className="story-adjacent-nav container" aria-label="Navegação entre casos">
           {anterior ? (
@@ -207,15 +226,6 @@ export default async function ContoPage({ params }: { params: Promise<{ slug: st
             </Link>
           ) : <span />}
         </nav>
-      )}
-
-      {relacionados.length > 0 && (
-        <section className="container related-cases">
-          <span className="eyebrow">Outros casos do arquivo</span>
-          <div className="case-grid">
-            {relacionados.map(r => <CaseCard key={r.slug} conto={r} prefix={`${base}/contos`} />)}
-          </div>
-        </section>
       )}
 
       {/* Links internos para as páginas de entrada (15/12): ajudam o Google a

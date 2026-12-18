@@ -206,13 +206,28 @@ const buscarContosRelacionadosSemCache = async (siteId: string, temas: string[],
     conto: c,
     comuns: c.temas ? c.temas.filter((t: string) => temas.includes(t)).length : 0,
   }))
-  comContagem.sort((a, b) => b.comuns - a.comuns || a.conto.numero - b.conto.numero)
+  // Desempate em rodízio a partir do conto atual (18/12): antes era por
+  // número crescente, então todo conto de um tema indicava sempre os
+  // mesmos 3 mais antigos — os demais ficavam sem link interno (e o Search
+  // Console mostrava contos "rastreados, mas não indexados"). Agora cada
+  // conto indica os próximos do mesmo tema, dando a volta no fim da lista.
+  const distancia = (n: number) => (n - numeroAtual + 100000) % 100000
+  comContagem.sort((a, b) => b.comuns - a.comuns || distancia(a.conto.numero) - distancia(b.conto.numero))
   return comContagem.slice(0, limit).map(x => x.conto)
+}
+
+/** Pega `n` itens de `lista` a partir de `inicio`, dando a volta no fim.
+ *  Determinístico (a página é estática): cada página indica um trecho
+ *  diferente da lista, e todos os itens recebem links por igual. */
+export function emRodizio<T>(lista: T[], inicio: number, n: number): T[] {
+  if (lista.length === 0) return []
+  const qtd = Math.min(n, lista.length)
+  return Array.from({ length: qtd }, (_, i) => lista[(((inicio + i) % lista.length) + lista.length) % lista.length])
 }
 
 export const getContosRelacionados = unstable_cache(
   buscarContosRelacionadosSemCache,
-  ['casos-esquecidos-get-contos-relacionados'],
+  ['casos-esquecidos-get-contos-relacionados-v2'],
   { revalidate: 604800, tags: [CACHE_TAG_CONTOS] }
 )
 
