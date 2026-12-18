@@ -138,7 +138,8 @@ section { padding: 2.75rem 0; }
 .ce-site .story-body p { margin: 0 0 1.3rem; }
 /* Páginas de lenda: texto de referência com subtítulos e listas (os contos não usam h2/ul). */
 .ce-site .lenda-body h2 { font-size: clamp(1.3rem, 2.4vw, 1.6rem); margin: 2.4rem 0 1rem; }
-.ce-site .lenda-body ul { margin: 0 0 1.3rem; padding-left: 1.3rem; }
+.ce-site .lenda-body ul { margin: 0 0 1.3rem; padding-left: 1.4rem; list-style: disc; }
+.ce-site .lenda-body li::marker { color: var(--gold); }
 .ce-site .lenda-body li { margin-bottom: 0.55rem; }
 .ce-site .story-divider { text-align: center; color: var(--gold-dim); margin: 2.2rem 0; letter-spacing: 0.4em; font-family: var(--font-mono); font-size: 0.8rem; }
 .ce-site .story-end { max-width: 42rem; margin: 0 auto; padding: 1rem 1.5rem 4.5rem; text-align: center; }
