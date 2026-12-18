@@ -2,6 +2,7 @@ import type { MetadataRoute } from 'next'
 import { getSiteEspecial, getAllContos, SITE_URL_BASE, dataModificacao } from '@/lib/casos-esquecidos'
 import { getAllTemas } from '@/lib/temas-casos-esquecidos'
 import { getAllDocumentarios } from '@/lib/documentarios'
+import { getAllLendas } from '@/lib/lendas'
 import { getAllStories, EN_URL } from '@/lib/casos-esquecidos-en'
 
 export const revalidate = 604800 // ISR 7 dias (rede de segurança); mudanças entram via /api/cron/revalidar-casos-esquecidos
@@ -12,6 +13,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const contos = await getAllContos(site.id)
   const docs = await getAllDocumentarios(site.id)
+  const lendas = await getAllLendas(site.id)
 
   // lastModified das listagens = data do conto mais recente: é o que
   // realmente muda nelas, e dá ao Google um motivo concreto pra
@@ -52,6 +54,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.7,
   }))
 
+  // Lendas: o índice só entra quando existe ao menos uma publicada
+  // (sem lenda, /lendas é 404).
+  const paginasLenda: MetadataRoute.Sitemap = lendas.length === 0 ? [] : [
+    { url: `${SITE_URL_BASE}/lendas`, lastModified: maisRecente, priority: 0.6, changeFrequency: 'weekly' },
+    ...lendas.map(l => ({ url: `${SITE_URL_BASE}/lendas/${l.slug}`, lastModified: dataModificacao(l), priority: 0.7 })),
+  ]
+
   // Versão em inglês: só entra quando há história traduzida e revisada
   // (antes disso as páginas /en são noindex). Cada par PT/EN leva o
   // hreflang também no sitemap.
@@ -69,5 +78,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     })),
   ]
 
-  return [...estaticas, ...temas, ...dinamicas, ...arquivos, ...ingles]
+  return [...estaticas, ...temas, ...dinamicas, ...arquivos, ...paginasLenda, ...ingles]
 }

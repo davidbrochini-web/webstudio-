@@ -10,6 +10,7 @@ import { getSiteEspecial, getContoBySlug, getAllContos, getContosRelacionados, g
 import SectionBg from '@/components/casos-esquecidos/SectionBg'
 import { getTema } from '@/lib/temas-casos-esquecidos'
 import { getAllDocumentarios } from '@/lib/documentarios'
+import { getAllLendas } from '@/lib/lendas'
 import { getStoryDoConto, EN_URL, EN_BASE } from '@/lib/casos-esquecidos-en'
 
 export const revalidate = 604800 // ISR 7 dias (só rede de segurança). Publicação agendada e edição entram na hora via /api/cron/revalidar-casos-esquecidos (pg_cron horário, só quando há mudança) e pelo painel
@@ -71,13 +72,17 @@ export default async function ContoPage({ params }: { params: Promise<{ slug: st
   const conto = await getContoBySlug(site.id, slug)
   if (!conto) notFound()
 
-  const [relacionados, anterior, proximo, en, docs] = await Promise.all([
+  const [relacionados, anterior, proximo, en, docs, lendas] = await Promise.all([
     getContosRelacionados(site.id, conto.temas || [], conto.numero, 2),
     getContoAdjacente(site.id, conto.numero, 'anterior'),
     getContoAdjacente(site.id, conto.numero, 'proximo'),
     getStoryDoConto(site.id, conto.id),
     getAllDocumentarios(site.id),
+    getAllLendas(site.id),
   ])
+  // Página de lenda ligada a este conto (se houver). O link NÃO cita o nome
+  // da lenda: pela regra editorial o nome fica só na página de lenda.
+  const lenda = lendas.find(l => l.conto_id === conto.id)
   // "Leia a seguir" (18/12): 2 contos do mesmo tema + 1 caso real, logo
   // depois do texto. O Analytics mostrou que o leitor entra pela home/lista
   // e lê ~4 páginas por visita; o fim do conto é o melhor ponto pra indicar
@@ -233,6 +238,7 @@ export default async function ContoPage({ params }: { params: Promise<{ slug: st
           pra próxima leitura. */}
       <nav className="container tema-tags" aria-label="Explore o arquivo" style={{ marginTop: '2rem' }}>
         <span className="eyebrow" style={{ width: '100%' }}>Explore o arquivo</span>
+        {lenda && <Link href={`${base}/lendas/${lenda.slug}`} className="tema-tag">A lenda por trás deste caso</Link>}
         <Link href={`${base}/contos/curtos`} className="tema-tag">Histórias de terror curtas</Link>
         <Link href={`${base}/creepypasta-brasileira`} className="tema-tag">Creepypasta brasileira</Link>
         <Link href={`${base}/contos/brasileiros`} className="tema-tag">Contos brasileiros</Link>

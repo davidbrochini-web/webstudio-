@@ -44,16 +44,19 @@ async function avisarBuscadores() {
     const desde = new Date(Date.now() - 61 * 60 * 1000).toISOString()
     const agora = new Date().toISOString()
     const filtro = `updated_at.gt.${desde},and(data_publicacao.gte.${desde},data_publicacao.lte.${agora})`
-    const [contos, docs] = await Promise.all([
+    const [contos, docs, lendas] = await Promise.all([
       supabase.from('contos').select('slug').eq('site_id', siteId).eq('publicado', true).or(filtro),
       supabase.from('documentarios').select('slug').eq('site_id', siteId).eq('publicado', true).or(filtro),
+      supabase.from('lendas').select('slug').eq('site_id', siteId).eq('publicado', true).or(filtro),
     ])
     const urls = [
       ...(contos.data || []).map(c => `${SITE_URL_BASE}/contos/${c.slug}`),
       ...(docs.data || []).map(d => `${SITE_URL_BASE}/arquivos/${d.slug}`),
+      ...(lendas.data || []).map(l => `${SITE_URL_BASE}/lendas/${l.slug}`),
     ]
     if (urls.length === 0) return { ok: true, enviadas: 0 }
     urls.push(`${SITE_URL_BASE}/`, `${SITE_URL_BASE}/contos`, `${SITE_URL_BASE}/arquivos`)
+    if ((lendas.data || []).length > 0) urls.push(`${SITE_URL_BASE}/lendas`)
     return await avisarIndexNow(new URL(SITE_URL_BASE).host, urls)
   } catch (e) {
     return { ok: false, erro: e instanceof Error ? e.message : String(e), enviadas: 0 }
