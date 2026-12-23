@@ -89,6 +89,7 @@ export default async function ContosArchive({ siteId, pagina, base }: { siteId: 
           </div>
           <div className="tema-nav" aria-label="Outras formas de explorar o arquivo" style={{ marginTop: '-0.5rem' }}>
             <Link href={`${base}/contos/curtos`} className="tema-tag">Contos Curtos</Link>
+            <Link href={`${base}/contos/suspense`} className="tema-tag">Contos de Suspense</Link>
             <Link href={`${base}/contos/brasileiros`} className="tema-tag">Contos Brasileiros</Link>
             <Link href={`${base}/contos/para-dormir`} className="tema-tag">Pra Ler Antes de Dormir</Link>
             <Link href={`${base}/creepypasta-brasileira`} className="tema-tag">Creepypasta Brasileira</Link>
