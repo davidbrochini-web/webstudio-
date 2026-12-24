@@ -2,17 +2,15 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import Header from '@/components/casos-esquecidos/Header'
 import Footer from '@/components/casos-esquecidos/Footer'
-import CaseCard from '@/components/casos-esquecidos/CaseCard'
+import GrupoDeContos from '@/components/casos-esquecidos/GrupoDeContos'
 import { getSiteEspecial, getAllContos, SITE_URL_BASE, getBasePath, ogBase } from '@/lib/casos-esquecidos'
+import { GRUPOS_SUSPENSE, porSlugs } from '@/lib/listas-casos-esquecidos'
 
 export const revalidate = 604800 // ISR 7 dias (só rede de segurança). Publicação agendada e edição entram na hora via /api/cron/revalidar-casos-esquecidos (pg_cron horário, só quando há mudança) e pelo painel
 
 // 23/12: Search Console mostrou "contos de suspense" (9 impressões/semana)
-// e "contos psicológicos exemplos" sem página própria. Critério real, não
-// só H1 trocado: entram os casos em que a tensão vem da dúvida e do que
-// não se vê (terror psicológico + assombração), sem os de criatura.
-// Conjunto diferente de /contos/tema/terror-psicologico (que é um tema só).
-const TEMAS_SUSPENSE = ['terror-psicologico', 'assombracao']
+// sem página própria. A seleção é editorial (lib/listas-casos-esquecidos):
+// a primeira versão somava dois temas inteiros e repetia as páginas deles.
 const DESC = 'Contos de suspense para ler online: histórias completas de mistério e terror psicológico, em que o medo vem da dúvida. Grátis, sem cadastro.'
 
 export const metadata: Metadata = {
@@ -34,9 +32,7 @@ export default async function ContosSuspensePage() {
   const site = await getSiteEspecial()
   const base = await getBasePath()
   const todos = await getAllContos(site.id)
-  const curtos = [...todos]
-    .filter(c => (c.temas || []).some(t => TEMAS_SUSPENSE.includes(t)))
-    .sort((a, b) => b.numero - a.numero)
+  const selecionados = porSlugs(todos, GRUPOS_SUSPENSE.flatMap(g => g.slugs))
 
   const collectionSchema = {
     '@context': 'https://schema.org',
@@ -50,8 +46,8 @@ export default async function ContosSuspensePage() {
     isPartOf: { '@type': 'WebSite', '@id': `${SITE_URL_BASE}/#website`, name: 'Casos Esquecidos', url: SITE_URL_BASE },
     mainEntity: {
       '@type': 'ItemList',
-      numberOfItems: curtos.length,
-      itemListElement: curtos.map((c, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITE_URL_BASE}/contos/${c.slug}`, name: c.titulo })),
+      numberOfItems: selecionados.length,
+      itemListElement: selecionados.map((c, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITE_URL_BASE}/contos/${c.slug}`, name: c.titulo })),
     },
   }
   const breadcrumbSchema = {
@@ -76,16 +72,19 @@ export default async function ContosSuspensePage() {
             <Link href={base || '/'}>Início</Link> <span>›</span> <Link href={`${base}/contos`}>Contos</Link> <span>›</span> <strong>Contos de Suspense</strong>
           </nav>
           <div className="section-head">
-            <span className="eyebrow">Suspense e mistério — {curtos.length} casos</span>
+            <span className="eyebrow">Suspense e mistério — {selecionados.length} casos</span>
             <h1>Contos de suspense para ler</h1>
             <p>Aqui o medo não vem de monstro: vem da dúvida. Um barulho que não devia existir, uma lembrança que não bate, alguém que sabe demais. Contos de suspense e terror psicológico completos, grátis e sem cadastro. Quer algo mais direto? Veja os <Link href={`${base}/contos/tema/terror-psicologico`}>contos de terror psicológico</Link> ou as <Link href={`${base}/contos/curtos`}>histórias curtas</Link>.</p>
           </div>
-          <div className="case-grid">
-            {curtos.map((conto, i) => (
-              <CaseCard key={conto.id} conto={conto} prefix={`${base}/contos`} priority={i < 3} />
-            ))}
+          {GRUPOS_SUSPENSE.map((g, i) => (
+            <GrupoDeContos key={g.titulo} grupo={g} contos={todos} prefix={`${base}/contos`} priority={i === 0} />
+          ))}
+          <div className="lore" style={{ marginTop: '3rem' }}>
+            <h2 style={{ fontSize: '1.4rem', marginBottom: '1rem' }}>Conto de suspense ou conto de terror?</h2>
+            <p>No terror, você sabe que alguma coisa está ali. No suspense, você desconfia, e a personagem costuma demorar um pouco mais que você. Um bom conto de suspense entrega a pista cedo e a explicação tarde, quando já não adianta.</p>
+            <p>Os casos desta página foram escolhidos por isso: a tensão cresce de um detalhe pequeno e a resposta só aparece no fim. Para continuar, o arquivo tem todas as <Link href={`${base}/contos/tema/assombracao`}>histórias de assombração</Link> e, para quem gosta de investigação, os <Link href={`${base}/arquivos`}>casos reais sem solução</Link>.</p>
           </div>
-          {curtos.length === 0 && (
+          {selecionados.length === 0 && (
             <p style={{ color: 'var(--paper-dim)' }}>Nenhum caso de suspense no momento — <Link href={`${base}/contos`}>veja o arquivo completo</Link>.</p>
           )}
         </div>

@@ -4,8 +4,10 @@ import { notFound } from 'next/navigation'
 import Header from '@/components/casos-esquecidos/Header'
 import Footer from '@/components/casos-esquecidos/Footer'
 import CaseCard from '@/components/casos-esquecidos/CaseCard'
+import LendaCard from '@/components/casos-esquecidos/LendaCard'
 import { getSiteEspecial, getContosByTema, SITE_URL_BASE, getBasePath, ogBase } from '@/lib/casos-esquecidos'
 import { getTema, getAllTemas } from '@/lib/temas-casos-esquecidos'
+import { getAllLendas } from '@/lib/lendas'
 
 export const revalidate = 604800 // ISR 7 dias (só rede de segurança). Publicação agendada e edição entram na hora via /api/cron/revalidar-casos-esquecidos (pg_cron horário, só quando há mudança) e pelo painel
 
@@ -38,6 +40,7 @@ export default async function TemaPage({ params }: { params: Promise<{ tema: str
   const site = await getSiteEspecial()
   const base = await getBasePath()
   const contos = await getContosByTema(site.id, tema.slug)
+  const lendas = tema.slug === 'lendas-urbanas' ? await getAllLendas(site.id) : []
 
   const breadcrumbSchema = {
     '@context': 'https://schema.org',
@@ -105,6 +108,20 @@ export default async function TemaPage({ params }: { params: Promise<{ tema: str
           </div>
         </div>
       </section>
+      {lendas.length > 0 && (
+        <section aria-labelledby="lendas-titulo">
+          <div className="container">
+            <div className="section-head">
+              <span className="eyebrow">Lendas explicadas</span>
+              <h2 id="lendas-titulo">De onde vêm as lendas urbanas</h2>
+              <p>A história por trás da história: como cada lenda é contada, a origem e o que tem de verdade.</p>
+            </div>
+            <div className="case-grid">
+              {lendas.map(l => <LendaCard key={l.id} lenda={l} />)}
+            </div>
+          </div>
+        </section>
+      )}
       </main>
       <Footer base={base} />
     </>
