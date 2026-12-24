@@ -97,7 +97,7 @@ export default async function CreepypastaBrasileiraPage() {
               <h2 id="lendas-titulo">As lendas por trás das creepypastas</h2>
               <p>Como cada uma funciona, de onde veio e o que tem de verdade.</p>
             </div>
-            <div className="case-grid">
+            <div className={lendas.length % 4 === 0 ? 'case-grid case-grid-4' : 'case-grid'}>
               {lendas.map(l => <LendaCard key={l.id} lenda={l} />)}
             </div>
           </div>

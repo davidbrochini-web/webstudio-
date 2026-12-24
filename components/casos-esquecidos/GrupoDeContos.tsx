@@ -11,7 +11,7 @@ export default function GrupoDeContos({ grupo, contos, prefix, priority = false 
         <h2>{grupo.titulo}</h2>
         <p>{grupo.texto}</p>
       </div>
-      <div className="case-grid">
+      <div className={lista.length % 4 === 0 ? 'case-grid case-grid-4' : 'case-grid'}>
         {lista.map((c, i) => <CaseCard key={c.id} conto={c} prefix={prefix} priority={priority && i < 3} />)}
       </div>
     </div>

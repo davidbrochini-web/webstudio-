@@ -116,7 +116,7 @@ export default async function TemaPage({ params }: { params: Promise<{ tema: str
               <h2 id="lendas-titulo">De onde vêm as lendas urbanas</h2>
               <p>A história por trás da história: como cada lenda é contada, a origem e o que tem de verdade.</p>
             </div>
-            <div className="case-grid">
+            <div className={lendas.length % 4 === 0 ? 'case-grid case-grid-4' : 'case-grid'}>
               {lendas.map(l => <LendaCard key={l.id} lenda={l} />)}
             </div>
           </div>

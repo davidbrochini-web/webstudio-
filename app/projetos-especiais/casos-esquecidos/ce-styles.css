@@ -357,3 +357,4 @@ section { padding: 2.75rem 0; }
 .ce-site .fundo-lista span { font-family: var(--font-mono); font-size: 0.75rem; color: var(--muted); }
 @media (min-width: 700px) { .ce-site .fundo-lista { grid-template-columns: repeat(2, 1fr); } }
 @media (min-width: 1100px) { .ce-site .fundo-lista { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 1100px) { .ce-site .case-grid.case-grid-4 { grid-template-columns: repeat(4, 1fr); gap: 1.1rem; } }
