@@ -2,12 +2,13 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import Header from '@/components/casos-esquecidos/Header'
 import Footer from '@/components/casos-esquecidos/Footer'
-import CaseCard from '@/components/casos-esquecidos/CaseCard'
+import GrupoDeContos from '@/components/casos-esquecidos/GrupoDeContos'
+import LendaCard from '@/components/casos-esquecidos/LendaCard'
 import { getSiteEspecial, getAllContos, SITE_URL_BASE, getBasePath, ogBase } from '@/lib/casos-esquecidos'
+import { getAllLendas } from '@/lib/lendas'
+import { GRUPOS_CREEPYPASTA, porSlugs } from '@/lib/listas-casos-esquecidos'
 
 export const revalidate = 604800 // ISR 7 dias (só rede de segurança). Publicação agendada e edição entram na hora via /api/cron/revalidar-casos-esquecidos (pg_cron horário, só quando há mudança) e pelo painel
-
-const TEMAS_CREEPYPASTA = ['terror-tecnologico', 'lendas-urbanas']
 
 export const metadata: Metadata = {
   // 15/12: 96 impressões/semana e 2 cliques para "creepypasta brasil(eira)".
@@ -29,10 +30,8 @@ export const metadata: Metadata = {
 export default async function CreepypastaBrasileiraPage() {
   const site = await getSiteEspecial()
   const base = await getBasePath()
-  const todos = await getAllContos(site.id)
-  const selecionados = [...todos]
-    .filter(c => (c.temas || []).some(t => TEMAS_CREEPYPASTA.includes(t)))
-    .sort((a, b) => b.numero - a.numero)
+  const [todos, lendas] = await Promise.all([getAllContos(site.id), getAllLendas(site.id)])
+  const selecionados = porSlugs(todos, GRUPOS_CREEPYPASTA.flatMap(g => g.slugs))
 
   const collectionSchema = {
     '@context': 'https://schema.org',
@@ -78,17 +77,57 @@ export default async function CreepypastaBrasileiraPage() {
           <div className="lore" style={{ maxWidth: '68ch', marginBottom: '2.5rem' }}>
             <p>Creepypasta nasceu na internet americana, mas o formato — histórias curtas, ditas em primeira pessoa, espalhadas como se fossem relato real — encaixa perfeito nas lendas urbanas que já circulavam no Brasil antes da palavra existir. Aqui, o gênero ganha sotaque nacional: motorista de aplicativo, grupo de família no WhatsApp, vídeo viral que ninguém devia ter compartilhado. São contos de D. Broch dentro do universo <em>Alguns Casos Devem Ficar Esquecidos</em>, gratuitos e completos.</p>
           </div>
-          <div className="case-grid">
-            {selecionados.map((conto, i) => (
-              <CaseCard key={conto.id} conto={conto} prefix={`${base}/contos`} priority={i < 3} />
-            ))}
-          </div>
-          <div style={{ textAlign: 'center', marginTop: '2.5rem' }}>
-            <Link className="btn btn-ghost" href={`${base}/lendas`}>Quer saber de onde vêm as lendas? Veja as lendas explicadas</Link>
-          </div>
+          {GRUPOS_CREEPYPASTA.map((g, i) => (
+            <GrupoDeContos key={g.titulo} grupo={g} contos={todos} prefix={`${base}/contos`} priority={i === 0} />
+          ))}
+          <p style={{ color: 'var(--paper-dim)', marginTop: '2.5rem' }}>
+            Quer a lista completa? Veja todos os <Link href={`${base}/contos/tema/lendas-urbanas`}>contos de lendas urbanas</Link> e todos os <Link href={`${base}/contos/tema/terror-tecnologico`}>contos de terror da internet</Link>.
+          </p>
           {selecionados.length === 0 && (
             <p style={{ color: 'var(--paper-dim)' }}>Nenhum caso deste tipo ainda — <Link href={`${base}/contos`}>veja o arquivo completo</Link>.</p>
           )}
+        </div>
+      </section>
+
+      {lendas.length > 0 && (
+        <section aria-labelledby="lendas-titulo">
+          <div className="container">
+            <div className="section-head">
+              <span className="eyebrow">De onde vem o medo</span>
+              <h2 id="lendas-titulo">As lendas por trás das creepypastas</h2>
+              <p>Como cada uma funciona, de onde veio e o que tem de verdade.</p>
+            </div>
+            <div className={lendas.length % 4 === 0 ? 'case-grid case-grid-4' : 'case-grid'}>
+              {lendas.map(l => <LendaCard key={l.id} lenda={l} />)}
+            </div>
+          </div>
+        </section>
+      )}
+
+      <section aria-labelledby="duvidas-titulo">
+        <div className="container">
+          <div className="section-head">
+            <span className="eyebrow">Perguntas frequentes</span>
+            <h2 id="duvidas-titulo">Dúvidas sobre creepypasta</h2>
+          </div>
+          <div className="faq-list">
+            <details className="faq-item" open>
+              <summary>O que é creepypasta?</summary>
+              <p>É uma história de terror curta que circula pela internet, copiada e colada de um lugar para outro, quase sempre contada como se fosse verdade. O nome junta <em>creepy</em> (assustador) e <em>copypasta</em>, a gíria para texto copiado e colado.</p>
+            </details>
+            <details className="faq-item">
+              <summary>Existe alguma creepypasta brasileira?</summary>
+              <p>Existem muitas. Parte delas nasceu aqui, e parte é lenda antiga que ganhou versão de internet, como o Homem do Saco. Os contos desta página são creepypastas brasileiras originais, escritas por D. Broch.</p>
+            </details>
+            <details className="faq-item">
+              <summary>Qual a diferença entre creepypasta e lenda urbana?</summary>
+              <p>A lenda urbana passa de boca em boca e ninguém sabe quem começou. A creepypasta nasce escrita, na internet, e às vezes dá para achar a primeira postagem. Com o tempo uma vira a outra: é só alguém jurar que aconteceu com um primo.</p>
+            </details>
+            <details className="faq-item">
+              <summary>Creepypasta é real?</summary>
+              <p>Não, é ficção. Algumas pegam carona em casos verdadeiros, e é aí que a confusão começa. Se você prefere fato documentado, os <Link href={`${base}/arquivos`}>casos reais sem explicação</Link> ficam em outra parte do arquivo.</p>
+            </details>
+          </div>
         </div>
       </section>
       </main>

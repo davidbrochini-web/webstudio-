@@ -345,3 +345,16 @@ section { padding: 2.75rem 0; }
 .ce-site .cross-ficcao { text-align: center; padding: 3rem 1.25rem 4rem; max-width: 46rem; }
 .ce-site .cross-ficcao h2 { margin: 0.5rem 0 0.75rem; }
 .ce-site .cross-ficcao p { color: var(--paper-dim); margin-bottom: 1.5rem; }
+
+/* Seleções em grupos (creepypasta-brasileira, suspense) e lista da home */
+.ce-site .grupo-contos + .grupo-contos { margin-top: 3.5rem; }
+.ce-site .grupo-contos .section-head { margin-bottom: 1.5rem; }
+.ce-site .grupo-contos .section-head h2 { font-size: clamp(1.25rem, 2.3vw, 1.55rem); }
+.ce-site .fundo-lista { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr; column-gap: 2.5rem; }
+.ce-site .fundo-lista li { display: flex; flex-direction: column; gap: 0.2rem; padding: 0.9rem 0; border-bottom: 1px solid var(--line); }
+.ce-site .fundo-lista a { font-family: var(--font-display); font-size: 1.05rem; color: var(--paper); }
+.ce-site .fundo-lista a:hover, .ce-site .fundo-lista a:focus-visible { color: var(--gold); }
+.ce-site .fundo-lista span { font-family: var(--font-mono); font-size: 0.75rem; color: var(--muted); }
+@media (min-width: 700px) { .ce-site .fundo-lista { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1100px) { .ce-site .fundo-lista { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 1100px) { .ce-site .case-grid.case-grid-4 { grid-template-columns: repeat(4, 1fr); gap: 1.1rem; } }

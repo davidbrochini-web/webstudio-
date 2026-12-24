@@ -5,10 +5,13 @@ import Header from '@/components/casos-esquecidos/Header'
 import Footer from '@/components/casos-esquecidos/Footer'
 import CaseCard from '@/components/casos-esquecidos/CaseCard'
 import SectionBg from '@/components/casos-esquecidos/SectionBg'
+import LendaCard from '@/components/casos-esquecidos/LendaCard'
 import DocCard from '@/components/casos-esquecidos/DocCard'
 import DocSeladoCard from '@/components/casos-esquecidos/DocSeladoCard'
 import { getAllDocumentarios, getDocumentariosAgendados } from '@/lib/documentarios'
-import { getSiteEspecial, getRecentContos, getTotalContos, SITE_URL_BASE, getBasePath, ogBase } from '@/lib/casos-esquecidos'
+import { getAllLendas } from '@/lib/lendas'
+import { DO_FUNDO_DO_ARQUIVO, porSlugs } from '@/lib/listas-casos-esquecidos'
+import { getSiteEspecial, getAllContos, getRecentContos, getTotalContos, SITE_URL_BASE, getBasePath, ogBase } from '@/lib/casos-esquecidos'
 
 
 export const revalidate = 604800 // ISR 7 dias (só rede de segurança). Publicação agendada e edição entram na hora via /api/cron/revalidar-casos-esquecidos (pg_cron horário, só quando há mudança) e pelo painel
@@ -44,16 +47,21 @@ export const metadata: Metadata = {
 export default async function Home() {
   const site = await getSiteEspecial()
   const base = await getBasePath()
-  const [recentContos, totalContos, docsPublicados, docsAgendados] = await Promise.all([
+  const [recentContos, totalContos, docsPublicados, docsAgendados, lendas, todosContos] = await Promise.all([
     getRecentContos(site.id, 3),
     getTotalContos(site.id),
     getAllDocumentarios(site.id),
     getDocumentariosAgendados(site.id),
+    getAllLendas(site.id),
+    getAllContos(site.id),
   ])
   // Vitrine de Casos Reais: os 3 mais recentes já abertos; se ainda não
   // houver 3, completa com os próximos selados (mais próximos primeiro).
   const docsRecentes = [...docsPublicados].sort((a, b) => b.numero - a.numero).slice(0, 3)
   const docsProximos = [...docsAgendados].sort((a, b) => a.numero - b.numero).slice(0, 3 - docsRecentes.length)
+
+  const lendasRecentes = [...lendas].sort((a, b) => b.data_publicacao.localeCompare(a.data_publicacao)).slice(0, 3)
+  const doFundo = porSlugs(todosContos, DO_FUNDO_DO_ARQUIVO)
 
   const faqSchema = {
     '@context': 'https://schema.org',
@@ -171,6 +179,44 @@ export default async function Home() {
           </div>
         </div>
       </section>
+
+      {lendasRecentes.length > 0 && (
+        <section aria-labelledby="lendas-titulo">
+          <div className="container">
+            <div className="section-head">
+              <span className="eyebrow">Lendas explicadas</span>
+              <h2 id="lendas-titulo">Lendas urbanas: de onde veio cada uma</h2>
+              <p>A história que todo mundo conhece, a origem que quase ninguém conferiu e o que tem de verdade no meio.</p>
+            </div>
+            <div className="case-grid">
+              {lendasRecentes.map(l => <LendaCard key={l.id} lenda={l} />)}
+            </div>
+            <div style={{ textAlign: 'center', marginTop: '2.5rem' }}>
+              <Link className="btn btn-ghost" href={`${base}/lendas`}>Ver todas as lendas →</Link>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {doFundo.length > 0 && (
+        <section aria-labelledby="fundo-titulo">
+          <div className="container">
+            <div className="section-head">
+              <span className="eyebrow">Do fundo do arquivo</span>
+              <h2 id="fundo-titulo">Casos que pouca gente abriu</h2>
+              <p>Continuam aqui, esperando. Eles são bons nisso.</p>
+            </div>
+            <ul className="fundo-lista">
+              {doFundo.map(c => (
+                <li key={c.id}>
+                  <Link href={`${base}/contos/${c.slug}`}>{c.titulo}</Link>
+                  <span>Caso Nº {String(c.numero).padStart(3, '0')}{c.tempo_leitura ? ` · ${c.tempo_leitura}` : ''}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
 
       <section className="hero">
         <div className="container">
