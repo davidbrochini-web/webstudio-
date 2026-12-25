@@ -33,7 +33,7 @@ export const metadata: Metadata = {
   // com "D. Broch" e "e Livros" continua em openGraph/twitter (não
   // sofrem o mesmo limite de truncagem do Google).
   title: { absolute: 'Casos Esquecidos — Contos de Terror para Ler Grátis' },
-  description: 'Contos de terror para ler grátis, direto no navegador, sem cadastro e sem PDF. Histórias novas toda semana por D. Broch: terror psicológico e lendas urbanas.',
+  description: 'Contos e histórias de terror para ler grátis no navegador, sem cadastro e sem PDF. Casos novos toda semana por D. Broch: terror psicológico e lendas urbanas.',
   alternates: {
     canonical: SITE_URL_BASE,
     types: { 'application/rss+xml': `${SITE_URL_BASE}/feed.xml` },
