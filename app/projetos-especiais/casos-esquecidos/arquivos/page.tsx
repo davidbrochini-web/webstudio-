@@ -12,7 +12,9 @@ export const revalidate = 604800 // ISR 7 dias (só rede de segurança). Publica
 const DESC = 'Casos reais sem explicação e mistérios que a polícia não resolveu — Dyatlov, Máscaras de Chumbo, Mary Celeste — contados pelo Observador. Grátis.'
 
 export const metadata: Metadata = {
-  title: 'Casos Reais Sem Explicação e Mistérios Sem Solução', // ≤60 c/ template
+  // "historias de terror reais" é a busca que mais gera citação no Copilot (Bing, 25/12/2026).
+  // absolute: com o template passaria de 60 caracteres.
+  title: { absolute: 'Histórias de Terror Reais: Casos Sem Explicação' },
   description: DESC,
   keywords: ['casos reais sem explicação', 'casos reais inexplicáveis', 'mistérios reais não resolvidos', 'casos misteriosos reais', 'mistérios sem solução', 'passo dyatlov', 'máscaras de chumbo', 'mary celeste', 'colônia de roanoke'],
   alternates: { canonical: `${SITE_URL_BASE}/arquivos` },
