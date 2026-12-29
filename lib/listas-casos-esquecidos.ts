@@ -62,6 +62,12 @@ export const DO_FUNDO_DO_ARQUIVO = [
   'modo-soneca', 'jejum', 'despejo', 'o-inventario',
 ]
 
+/**
+ * Primeira dobra de /livros-de-terror-gratis (29/12/2026): os dois contos
+ * mais lidos do ano e o conto longo ligado à lenda mais buscada.
+ */
+export const COMECE_POR_AQUI = ['o-apartamento-7', 'sem-cabeca-na-br', 'vigilia']
+
 /** Contos na ordem dos slugs; ignora os que não estão publicados. */
 export function porSlugs(contos: Conto[], slugs: string[]): Conto[] {
   return slugs
