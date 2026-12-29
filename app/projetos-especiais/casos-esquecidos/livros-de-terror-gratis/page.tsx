@@ -4,6 +4,7 @@ import Image from 'next/image'
 import Header from '@/components/casos-esquecidos/Header'
 import Footer from '@/components/casos-esquecidos/Footer'
 import CaseCard from '@/components/casos-esquecidos/CaseCard'
+import { COMECE_POR_AQUI, porSlugs } from '@/lib/listas-casos-esquecidos'
 import SectionBg from '@/components/casos-esquecidos/SectionBg'
 import { getSiteEspecial, getAllContos, getRecentContos, SITE_URL_BASE, getBasePath, ogBase } from '@/lib/casos-esquecidos'
 import { getAllTemas } from '@/lib/temas-casos-esquecidos'
@@ -47,6 +48,7 @@ export default async function LivrosDeTerrorGratisPage() {
   ])
   const total = todos.length
   const temas = getAllTemas()
+  const destaques = porSlugs(todos, COMECE_POR_AQUI)
 
   // Contagem por tema pra mostrar "N casos" ao lado de cada tema — dado
   // real da própria listagem, sem query extra.
@@ -109,13 +111,20 @@ export default async function LivrosDeTerrorGratisPage() {
         </div>
       </SectionBg>
 
+      {/* 29/12/2026: o texto longo vinha antes de qualquer conto e o visitante
+          saía em ~14s (GA4). Agora a primeira dobra já oferece três leituras;
+          o texto (igual, sem cortes) fica depois das listas. */}
       <section>
         <div className="container">
-          <div className="lore">
-            <p>Se você chegou aqui procurando <strong>livros de terror para ler grátis</strong>, a resposta curta é: sim, tem, e é agora. O Casos Esquecidos é um arquivo de histórias de terror escritas por <Link href={`${base}/sobre`}>D. Broch</Link> e publicadas de graça, direto no site — {total} casos completos até hoje, com um novo toda semana. Não é trecho, não é amostra, não é &quot;leia os três primeiros capítulos e depois pague&quot;. Cada conto está inteiro, do começo ao fim, na página dele.</p>
-            <p>Também não tem PDF pra baixar nem cadastro pra fazer. Isso é proposital: a maioria dos sites que promete livro de terror grátis entrega link de download, formulário de e-mail ou um clássico de domínio público que você já leu na escola. Aqui é diferente — as histórias são originais, brasileiras, e ficam publicadas no navegador mesmo. Funciona no celular, no computador, na fila do banco e na cama às três da manhã, quando você provavelmente não deveria estar lendo isso.</p>
-            <p>Os contos são independentes: cada um é um caso fechado, e dá pra começar por qualquer um. Mas todos acontecem no mesmo universo do livro <em>Alguns Casos Devem Ficar Esquecidos</em> — lendas urbanas, criaturas que aprendem onde você mora, apartamentos com aluguel barato demais, espelhos que demoram meio segundo a mais pra devolver o reflexo. Quem lê vários começa a perceber os fios que ligam tudo. É terror psicológico antes de ser terror de susto: a ideia é que a história continue com você depois de fechar a aba.</p>
-            <p>Sobre o livro em si: <em>Alguns Casos Devem Ficar Esquecidos</em>, o primeiro volume da série, é vendido na Amazon em versão física e e-book — <strong>esse é pago</strong>, e a gente não vai fingir o contrário. Os contos deste site é que são gratuitos, e continuam sendo. Se você ler alguns, gostar, e quiser os onze casos originais do Detetive num volume só, o livro está lá. Se não quiser, o arquivo continua aberto do mesmo jeito.</p>
+          <div className="section-head">
+            <span className="eyebrow">Comece por aqui</span>
+            <h2>Três histórias para ler agora</h2>
+            <p>Completas, de graça, sem cadastro. Escolha uma e comece.</p>
+          </div>
+          <div className="case-grid">
+            {destaques.map(conto => (
+              <CaseCard key={conto.id} conto={conto} prefix={`${base}/contos`} priority />
+            ))}
           </div>
         </div>
       </section>
@@ -123,7 +132,7 @@ export default async function LivrosDeTerrorGratisPage() {
       <section>
         <div className="container">
           <div className="section-head">
-            <span className="eyebrow">Por onde começar</span>
+            <span className="eyebrow">Por tema</span>
             <h2>Escolha um tipo de medo</h2>
             <p>Os casos estão organizados em sete temas. Cada tema é uma porta diferente pro mesmo lugar.</p>
           </div>
@@ -147,13 +156,24 @@ export default async function LivrosDeTerrorGratisPage() {
             <p>Um novo conto de terror entra no arquivo toda semana. Estes são os últimos que abriram.</p>
           </div>
           <div className="case-grid">
-            {recentes.map((conto, i) => (
-              <CaseCard key={conto.id} conto={conto} prefix={`${base}/contos`} priority={i < 3} />
+            {recentes.map(conto => (
+              <CaseCard key={conto.id} conto={conto} prefix={`${base}/contos`} />
             ))}
           </div>
           <div className="hero-actions" style={{ marginTop: '2rem' }}>
             <Link className="btn btn-primary" href={`${base}/contos`}>Ver todos os {total} contos grátis</Link>
             <a className="btn btn-ghost" href={`${SITE_URL_BASE}/feed.xml`}>Assinar o feed RSS</a>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <div className="container">
+          <div className="lore">
+            <p>Se você chegou aqui procurando <strong>livros de terror para ler grátis</strong>, a resposta curta é: sim, tem, e é agora. O Casos Esquecidos é um arquivo de histórias de terror escritas por <Link href={`${base}/sobre`}>D. Broch</Link> e publicadas de graça, direto no site — {total} casos completos até hoje, com um novo toda semana. Não é trecho, não é amostra, não é &quot;leia os três primeiros capítulos e depois pague&quot;. Cada conto está inteiro, do começo ao fim, na página dele.</p>
+            <p>Também não tem PDF pra baixar nem cadastro pra fazer. Isso é proposital: a maioria dos sites que promete livro de terror grátis entrega link de download, formulário de e-mail ou um clássico de domínio público que você já leu na escola. Aqui é diferente — as histórias são originais, brasileiras, e ficam publicadas no navegador mesmo. Funciona no celular, no computador, na fila do banco e na cama às três da manhã, quando você provavelmente não deveria estar lendo isso.</p>
+            <p>Os contos são independentes: cada um é um caso fechado, e dá pra começar por qualquer um. Mas todos acontecem no mesmo universo do livro <em>Alguns Casos Devem Ficar Esquecidos</em> — lendas urbanas, criaturas que aprendem onde você mora, apartamentos com aluguel barato demais, espelhos que demoram meio segundo a mais pra devolver o reflexo. Quem lê vários começa a perceber os fios que ligam tudo. É terror psicológico antes de ser terror de susto: a ideia é que a história continue com você depois de fechar a aba.</p>
+            <p>Sobre o livro em si: <em>Alguns Casos Devem Ficar Esquecidos</em>, o primeiro volume da série, é vendido na Amazon em versão física e e-book — <strong>esse é pago</strong>, e a gente não vai fingir o contrário. Os contos deste site é que são gratuitos, e continuam sendo. Se você ler alguns, gostar, e quiser os onze casos originais do Detetive num volume só, o livro está lá. Se não quiser, o arquivo continua aberto do mesmo jeito.</p>
           </div>
         </div>
       </section>
