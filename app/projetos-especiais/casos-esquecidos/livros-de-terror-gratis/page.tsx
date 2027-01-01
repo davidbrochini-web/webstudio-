@@ -1,3 +1,4 @@
+import { classeDaGrade } from '@/lib/numeros-casos-esquecidos'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import Image from 'next/image'
@@ -44,7 +45,7 @@ export default async function LivrosDeTerrorGratisPage() {
   const base = await getBasePath()
   const [todos, recentes] = await Promise.all([
     getAllContos(site.id),
-    getRecentContos(site.id, 6),
+    getRecentContos(site.id, 7),
   ])
   const total = todos.length
   const temas = getAllTemas()
@@ -155,7 +156,7 @@ export default async function LivrosDeTerrorGratisPage() {
             <h2>Os casos mais recentes</h2>
             <p>Um novo conto de terror entra no arquivo toda semana. Estes são os últimos que abriram.</p>
           </div>
-          <div className="case-grid">
+          <div className={classeDaGrade(recentes.length)}>
             {recentes.map(conto => (
               <CaseCard key={conto.id} conto={conto} prefix={`${base}/contos`} />
             ))}

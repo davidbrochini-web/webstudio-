@@ -1,3 +1,4 @@
+import GradeDeCartoes from '@/components/casos-esquecidos/GradeDeCartoes'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import Header from '@/components/casos-esquecidos/Header'
@@ -36,7 +37,7 @@ export default async function ArquivosPage() {
     getDocumentariosAgendados(site.id),
   ])
   const docs = [...todos].sort((a, b) => b.numero - a.numero)
-  const agendados = [...agendadosRaw].sort((a, b) => b.numero - a.numero)
+  const agendados = [...agendadosRaw].sort((a, b) => a.data_publicacao.localeCompare(b.data_publicacao)).slice(0, 3)
 
   const collectionSchema = {
     '@context': 'https://schema.org',
@@ -84,10 +85,17 @@ export default async function ArquivosPage() {
             <p>Os Arquivos do Observador reúnem casos reais com mais de cinquenta anos que nunca tiveram explicação satisfatória. Cada documentário apresenta os fatos verdadeiros — datas, nomes, laudos, testemunhas — e as teorias que os humanos criaram para explicá-los. Depois, o Observador viaja até o local e dá a própria versão do que aconteceu. Os fatos são reais e documentados. A conclusão do Observador é ficção. Ou é o que dizem.</p>
           </div>
           {docs.length + agendados.length > 0 ? (
-            <div className="case-grid">
-              {agendados.map(a => <DocSeladoCard key={`agendado-${a.numero}`} doc={a} />)}
-              {docs.map((d, i) => <DocCard key={d.id} doc={d} priority={i < 3} />)}
-            </div>
+            <>
+              <GradeDeCartoes cartoes={docs.map((d, i) => <DocCard key={d.id} doc={d} priority={i < 3} />)} />
+              {agendados.length > 0 && (
+                <div className="selados">
+                  <h2>Ainda selados</h2>
+                  <div className="case-grid">
+                    {agendados.map(a => <DocSeladoCard key={`agendado-${a.numero}`} doc={a} />)}
+                  </div>
+                </div>
+              )}
+            </>
           ) : (
             <p className="lore" style={{ textAlign: 'center' }}>O primeiro arquivo está sendo aberto. Volte em breve.</p>
           )}

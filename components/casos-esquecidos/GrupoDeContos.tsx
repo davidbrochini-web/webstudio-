@@ -1,3 +1,4 @@
+import { classeDaGrade } from '@/lib/numeros-casos-esquecidos'
 import CaseCard from '@/components/casos-esquecidos/CaseCard'
 import { porSlugs, type GrupoContos } from '@/lib/listas-casos-esquecidos'
 import type { Conto } from '@/lib/casos-esquecidos'
@@ -11,7 +12,7 @@ export default function GrupoDeContos({ grupo, contos, prefix, priority = false 
         <h2>{grupo.titulo}</h2>
         <p>{grupo.texto}</p>
       </div>
-      <div className={lista.length % 4 === 0 ? 'case-grid case-grid-4' : 'case-grid'}>
+      <div className={classeDaGrade(lista.length)}>
         {lista.map((c, i) => <CaseCard key={c.id} conto={c} prefix={prefix} priority={priority && i < 3} />)}
       </div>
     </div>

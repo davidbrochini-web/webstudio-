@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import Header from '@/components/casos-esquecidos/Header'
 import Footer from '@/components/casos-esquecidos/Footer'
+import GradeDeCartoes from '@/components/casos-esquecidos/GradeDeCartoes'
 import LendaCard from '@/components/casos-esquecidos/LendaCard'
 import { getSiteEspecial, SITE_URL_BASE, getBasePath, ogBase } from '@/lib/casos-esquecidos'
 import { getAllLendas } from '@/lib/lendas'
@@ -73,9 +74,7 @@ export default async function LendasPage() {
             <h1>Lendas urbanas e creepypastas explicadas</h1>
             <p>Como cada lenda funciona, de onde ela veio e o que tem de verdade. No fim, o conto do arquivo que nasceu dela.</p>
           </div>
-          <div className="case-grid">
-            {lendas.map((l, i) => <LendaCard key={l.id} lenda={l} priority={i < 3} />)}
-          </div>
+          <GradeDeCartoes cartoes={lendas.map((l, i) => <LendaCard key={l.id} lenda={l} priority={i < 3} />)} />
           <div style={{ textAlign: 'center', marginTop: '2.5rem' }}>
             <Link className="btn btn-ghost" href={`${base}/contos`}>Ler os contos de terror</Link>
           </div>

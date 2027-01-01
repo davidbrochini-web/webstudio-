@@ -367,11 +367,22 @@ section { padding: 2.75rem 0; }
 .ce-site .grupo-contos .section-head h2 { font-size: clamp(1.25rem, 2.3vw, 1.55rem); }
 /* seis cartões: sem o resumo no celular, para a home não ficar longa demais */
 @media (max-width: 699px) { .ce-site .mais-lidos .case-excerpt { display: none; } }
-.ce-site .fundo-lista { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr; column-gap: 2.5rem; }
-.ce-site .fundo-lista li { display: flex; flex-direction: column; gap: 0.2rem; padding: 0.9rem 0; border-bottom: 1px solid var(--line); }
-.ce-site .fundo-lista a { font-family: var(--font-display); font-size: 1.05rem; color: var(--paper); }
-.ce-site .fundo-lista a:hover, .ce-site .fundo-lista a:focus-visible { color: var(--gold); }
-.ce-site .fundo-lista span { font-family: var(--font-mono); font-size: 0.75rem; color: var(--muted); }
-@media (min-width: 700px) { .ce-site .fundo-lista { grid-template-columns: repeat(2, 1fr); } }
-@media (min-width: 1100px) { .ce-site .fundo-lista { grid-template-columns: repeat(3, 1fr); } }
-@media (min-width: 1100px) { .ce-site .case-grid.case-grid-4 { grid-template-columns: repeat(4, 1fr); gap: 1.1rem; } }
+/* Blocos de 7 e 13: o primeiro cartão ocupa a fileira inteira (capa de um
+   lado, texto do outro) e os 6 ou 12 restantes fecham 2 ou 3 colunas. */
+.ce-site .case-grid[hidden] { display: none; }
+.ce-site .case-grid + .case-grid { margin-top: 1.5rem; }
+.ce-site .abrir-mais { text-align: center; margin-top: 2.5rem; }
+.ce-site .abrir-mais .btn { background: none; cursor: pointer; }
+.ce-site .selados { margin-top: 4rem; }
+.ce-site .selados h2 { margin-bottom: 1.5rem; font-size: 1.6rem; }
+.ce-site .selados .case-card h2 { margin-bottom: 0; font-size: 1.35rem; }
+@media (min-width: 700px) {
+.ce-site .case-grid.case-grid-abre > .case-card:first-child { grid-column: 1 / -1; grid-row: auto; display: grid; grid-template-columns: 3fr 2fr; grid-template-rows: 1fr auto auto auto auto 1fr; column-gap: 2.25rem; row-gap: 0.9rem; }
+.ce-site .case-grid.case-grid-abre > .case-card:first-child > * { grid-column: 2; }
+.ce-site .case-grid.case-grid-abre > .case-card:first-child > .case-card-img { grid-column: 1; grid-row: 1 / -1; width: calc(100% + 1.75rem); height: calc(100% + 3.5rem); min-height: 340px; margin: -1.75rem 0 -1.75rem -1.75rem; }
+.ce-site .case-grid.case-grid-abre > .case-card:first-child > .case-number { grid-row: 1; align-self: end; }
+.ce-site .case-grid.case-grid-abre > .case-card:first-child > h2 { grid-row: 2; font-size: 1.9rem; }
+.ce-site .case-grid.case-grid-abre > .case-card:first-child > .case-excerpt { grid-row: 3; font-size: 1.08rem; }
+.ce-site .case-grid.case-grid-abre > .case-card:first-child > .case-meta { grid-row: 4; margin-top: 0; }
+.ce-site .case-grid.case-grid-abre > .case-card:first-child > .btn { grid-row: 5; }
+}
