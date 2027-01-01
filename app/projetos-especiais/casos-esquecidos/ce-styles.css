@@ -351,6 +351,8 @@ section { padding: 2.75rem 0; }
 .ce-site .grupo-contos + .grupo-contos { margin-top: 3.5rem; }
 .ce-site .grupo-contos .section-head { margin-bottom: 1.5rem; }
 .ce-site .grupo-contos .section-head h2 { font-size: clamp(1.25rem, 2.3vw, 1.55rem); }
+/* seis cartões: sem o resumo no celular, para a home não ficar longa demais */
+@media (max-width: 699px) { .ce-site .mais-lidos .case-excerpt { display: none; } }
 .ce-site .fundo-lista { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr; column-gap: 2.5rem; }
 .ce-site .fundo-lista li { display: flex; flex-direction: column; gap: 0.2rem; padding: 0.9rem 0; border-bottom: 1px solid var(--line); }
 .ce-site .fundo-lista a { font-family: var(--font-display); font-size: 1.05rem; color: var(--paper); }
