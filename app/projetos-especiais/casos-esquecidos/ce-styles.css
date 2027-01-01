@@ -118,6 +118,20 @@ section { padding: 2.75rem 0; }
 .ce-site .pagination-links { display: flex; align-items: center; justify-content: center; gap: 1.25rem; flex-wrap: wrap; }
 .ce-site .pagination-status { font-family: var(--font-mono); font-size: 0.8rem; color: var(--paper-dim); }
 .ce-site .case-card { position: relative; background: var(--bg-panel); border: 1px solid var(--line); padding: 1.75rem; display: flex; flex-direction: column; gap: 0.9rem; transition: border-color 0.15s ease, transform 0.15s ease; }
+/* Cartões da mesma fileira alinhados linha a linha (etiqueta, título, resumo,
+   tempo e botão), seja conto, caso real ou lenda. Sem subgrid, o flex acima
+   continua valendo e o botão fica no rodapé. */
+@supports (grid-template-rows: subgrid) {
+@media (min-width: 700px) {
+.ce-site .case-grid > .case-card { display: grid; grid-row: span 6; grid-template-rows: subgrid; grid-template-columns: minmax(0, 1fr); row-gap: 0.9rem; }
+.ce-site .case-grid > .case-card > .case-card-img { grid-row: 1; }
+.ce-site .case-grid > .case-card > .case-number { grid-row: 2; }
+.ce-site .case-grid > .case-card > h2 { grid-row: 3; }
+.ce-site .case-grid > .case-card > .case-excerpt { grid-row: 4; }
+.ce-site .case-grid > .case-card > .case-meta { grid-row: 5; }
+.ce-site .case-grid > .case-card > .btn { grid-row: 6; }
+}
+}
 .ce-site .case-card:hover { border-color: var(--gold-dim); transform: translateY(-2px); }
 .ce-site .case-card.locked { opacity: 0.55; }
 .ce-site .case-card .case-number { font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.1em; color: var(--blood-accessible); }

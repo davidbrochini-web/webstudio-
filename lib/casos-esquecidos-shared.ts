@@ -77,7 +77,7 @@ export function htmlToText(html: string): string {
 export function estimarTempoLeitura(html: string): string {
   const texto = html.replace(/<[^>]+>/g, ' ')
   const palavras = texto.trim().split(/\s+/).filter(Boolean).length
-  const minutos = Math.max(1, Math.round(palavras / 200))
+  const minutos = Math.max(1, Math.round(palavras / 180))
   return `Leitura ~${minutos} min`
 }
 
