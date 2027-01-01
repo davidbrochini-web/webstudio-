@@ -4,6 +4,8 @@ import { notFound } from 'next/navigation'
 import Header from '@/components/casos-esquecidos/Header'
 import Footer from '@/components/casos-esquecidos/Footer'
 import CaseCard from '@/components/casos-esquecidos/CaseCard'
+import { cortarAssustador, classeDaGrade } from '@/lib/numeros-casos-esquecidos'
+import GradeDeCartoes from '@/components/casos-esquecidos/GradeDeCartoes'
 import LendaCard from '@/components/casos-esquecidos/LendaCard'
 import { getSiteEspecial, getContosByTema, SITE_URL_BASE, getBasePath, ogBase } from '@/lib/casos-esquecidos'
 import { getTema, getAllTemas } from '@/lib/temas-casos-esquecidos'
@@ -41,6 +43,7 @@ export default async function TemaPage({ params }: { params: Promise<{ tema: str
   const base = await getBasePath()
   const contos = await getContosByTema(site.id, tema.slug)
   const lendas = tema.slug === 'lendas-urbanas' ? await getAllLendas(site.id) : []
+  const lendasVitrine = cortarAssustador([...lendas].sort((a, b) => b.data_publicacao.localeCompare(a.data_publicacao)), 7)
 
   const breadcrumbSchema = {
     '@context': 'https://schema.org',
@@ -97,9 +100,7 @@ export default async function TemaPage({ params }: { params: Promise<{ tema: str
             <p>{tema.texto}</p>
           </div>
           {contos.length > 0 ? (
-            <div className="case-grid">
-              {contos.map(conto => <CaseCard key={conto.id} conto={conto} prefix={`${base}/contos`} />)}
-            </div>
+            <GradeDeCartoes cartoes={contos.map(conto => <CaseCard key={conto.id} conto={conto} prefix={`${base}/contos`} />)} />
           ) : (
             <p style={{ color: 'var(--paper-dim)' }}>Nenhum caso arquivado neste tema ainda. Novos contos chegam toda semana.</p>
           )}
@@ -116,8 +117,11 @@ export default async function TemaPage({ params }: { params: Promise<{ tema: str
               <h2 id="lendas-titulo">De onde vêm as lendas urbanas</h2>
               <p>A história por trás da história: como cada lenda é contada, a origem e o que tem de verdade.</p>
             </div>
-            <div className={lendas.length % 4 === 0 ? 'case-grid case-grid-4' : 'case-grid'}>
-              {lendas.map(l => <LendaCard key={l.id} lenda={l} />)}
+            <div className={classeDaGrade(lendasVitrine.length)}>
+              {lendasVitrine.map(l => <LendaCard key={l.id} lenda={l} />)}
+            </div>
+            <div style={{ textAlign: 'center', marginTop: '2.5rem' }}>
+              <Link className="btn btn-ghost" href={`${base}/lendas`}>Ver todas as lendas →</Link>
             </div>
           </div>
         </section>

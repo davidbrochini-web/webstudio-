@@ -1,3 +1,4 @@
+import { cortarAssustador, classeDaGrade } from '@/lib/numeros-casos-esquecidos'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import Image from 'next/image'
@@ -61,8 +62,8 @@ export default async function HomeEn() {
             </div>
             {stories.length > 0 ? (
               <>
-                <div className="case-grid">
-                  {stories.slice(0, 6).map((s, i) => <StoryCard key={s.id} story={s} priority={i === 0} />)}
+                <div className={classeDaGrade(cortarAssustador(stories, 7).length)}>
+                  {cortarAssustador(stories, 7).map((s, i) => <StoryCard key={s.id} story={s} priority={i === 0} />)}
                 </div>
                 {stories.length > 6 && (
                   <div style={{ textAlign: 'center', marginTop: '2.5rem' }}>

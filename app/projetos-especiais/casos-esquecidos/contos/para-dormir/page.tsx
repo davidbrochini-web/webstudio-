@@ -1,3 +1,4 @@
+import GradeDeCartoes from '@/components/casos-esquecidos/GradeDeCartoes'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import Header from '@/components/casos-esquecidos/Header'
@@ -45,7 +46,7 @@ export default async function ContosParaDormirPage() {
     .filter(c => minutosDe(c.tempo_leitura) <= LIMITE_MINUTOS && (c.temas || []).some(t => TEMAS_ATMOSFERICOS.includes(t)))
     .sort((a, b) => b.numero - a.numero)
   if (selecionados.length < 6) {
-    selecionados = [...todos].sort((a, b) => b.numero - a.numero).slice(0, 9)
+    selecionados = [...todos].sort((a, b) => b.numero - a.numero).slice(0, 7)
   }
 
   const collectionSchema = {
@@ -90,11 +91,9 @@ export default async function ContosParaDormirPage() {
             <h1>Contos de terror para ler antes de dormir</h1>
             <p>Nada de criatura pulando na cara. Esta seleção é de desconforto lento — o tipo de história que não assusta na hora, mas volta quando a casa fica quieta.</p>
           </div>
-          <div className="case-grid">
-            {selecionados.map((conto, i) => (
-              <CaseCard key={conto.id} conto={conto} prefix={`${base}/contos`} priority={i < 3} />
-            ))}
-          </div>
+          <GradeDeCartoes cartoes={selecionados.map((conto, i) => (
+            <CaseCard key={conto.id} conto={conto} prefix={`${base}/contos`} priority={i < 3} />
+          ))} />
         </div>
       </section>
       </main>

@@ -1,3 +1,4 @@
+import { classeDaGrade } from '@/lib/numeros-casos-esquecidos'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import Header from '@/components/casos-esquecidos/Header'
@@ -73,7 +74,7 @@ export default async function ContosBrasileirosPage() {
           <div className="lore" style={{ maxWidth: '68ch', marginBottom: '2.5rem' }}>
             <p>Terror brasileiro tem sotaque próprio. Não é só trocar &quot;castle&quot; por &quot;casarão&quot; — é o medo que nasce de coisas bem daqui: o motoboy que reconhece rotas demais, o prédio antigo com um andar que a reforma esqueceu de contar pra todo mundo, a herança de família que vem com uma cláusula estranha demais pra ser coincidência. D. Broch escreve esse tipo de terror: urbano, cotidiano, brasileiro — sem precisar importar cenário de fora pra assustar gente daqui.</p>
           </div>
-          <div className="case-grid">
+          <div className={classeDaGrade(Math.min(ordenados.length, 13))}>
             {ordenados.slice(0, 13).map((conto, i) => (
               <CaseCard key={conto.id} conto={conto} prefix={`${base}/contos`} priority={i < 3} />
             ))}

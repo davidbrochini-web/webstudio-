@@ -5,6 +5,7 @@ import Header from '@/components/casos-esquecidos/Header'
 import Footer from '@/components/casos-esquecidos/Footer'
 import CaseCard from '@/components/casos-esquecidos/CaseCard'
 import SectionBg from '@/components/casos-esquecidos/SectionBg'
+import { classeDaGrade } from '@/lib/numeros-casos-esquecidos'
 import LendaCard from '@/components/casos-esquecidos/LendaCard'
 import DocCard from '@/components/casos-esquecidos/DocCard'
 import DocSeladoCard from '@/components/casos-esquecidos/DocSeladoCard'
@@ -175,7 +176,7 @@ export default async function Home() {
               <h2 id="mais-lidos-titulo">Os mais lidos</h2>
               <p>Por onde os outros leitores entraram. A maioria conseguiu sair.</p>
             </div>
-            <div className="case-grid mais-lidos">
+            <div className={`${classeDaGrade(maisLidosContos.length + maisLidosReais.length + (lendaDestaque ? 1 : 0))} mais-lidos`}>
               {maisLidosContos.map(c => <CaseCard key={c.id} conto={c} prefix={`${base}/contos`} />)}
               {maisLidosReais.map(d => <DocCard key={d.id} doc={d} />)}
               {lendaDestaque && <LendaCard lenda={lendaDestaque} destaque />}
@@ -227,14 +228,9 @@ export default async function Home() {
               <h2 id="fundo-titulo">Para ler de luz acesa</h2>
               <p>A luz não resolve nada. Mas ajuda a ver quem mais está lendo.</p>
             </div>
-            <ul className="fundo-lista">
-              {doFundo.map(c => (
-                <li key={c.id}>
-                  <Link href={`${base}/contos/${c.slug}`}>{c.titulo}</Link>
-                  <span>Caso Nº {String(c.numero).padStart(3, '0')}{c.tempo_leitura ? ` · ${c.tempo_leitura}` : ''}</span>
-                </li>
-              ))}
-            </ul>
+            <div className={classeDaGrade(doFundo.length)}>
+              {doFundo.map(c => <CaseCard key={c.id} conto={c} prefix={`${base}/contos`} />)}
+            </div>
           </div>
         </section>
       )}

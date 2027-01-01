@@ -3,6 +3,7 @@ import Link from 'next/link'
 import Header from '@/components/casos-esquecidos/Header'
 import Footer from '@/components/casos-esquecidos/Footer'
 import GrupoDeContos from '@/components/casos-esquecidos/GrupoDeContos'
+import { cortarAssustador, classeDaGrade } from '@/lib/numeros-casos-esquecidos'
 import LendaCard from '@/components/casos-esquecidos/LendaCard'
 import { getSiteEspecial, getAllContos, SITE_URL_BASE, getBasePath, ogBase } from '@/lib/casos-esquecidos'
 import { getAllLendas } from '@/lib/lendas'
@@ -31,6 +32,7 @@ export default async function CreepypastaBrasileiraPage() {
   const site = await getSiteEspecial()
   const base = await getBasePath()
   const [todos, lendas] = await Promise.all([getAllContos(site.id), getAllLendas(site.id)])
+  const lendasVitrine = cortarAssustador([...lendas].sort((a, b) => b.data_publicacao.localeCompare(a.data_publicacao)), 7)
   const selecionados = porSlugs(todos, GRUPOS_CREEPYPASTA.flatMap(g => g.slugs))
 
   const collectionSchema = {
@@ -97,8 +99,11 @@ export default async function CreepypastaBrasileiraPage() {
               <h2 id="lendas-titulo">As lendas por trás das creepypastas</h2>
               <p>Como cada uma funciona, de onde veio e o que tem de verdade.</p>
             </div>
-            <div className={lendas.length % 4 === 0 ? 'case-grid case-grid-4' : 'case-grid'}>
-              {lendas.map(l => <LendaCard key={l.id} lenda={l} />)}
+            <div className={classeDaGrade(lendasVitrine.length)}>
+              {lendasVitrine.map(l => <LendaCard key={l.id} lenda={l} />)}
+            </div>
+            <div style={{ textAlign: 'center', marginTop: '2.5rem' }}>
+              <Link className="btn btn-ghost" href={`${base}/lendas`}>Ver todas as lendas →</Link>
             </div>
           </div>
         </section>

@@ -1,3 +1,4 @@
+import GradeDeCartoes from '@/components/casos-esquecidos/GradeDeCartoes'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import Header from '@/components/casos-esquecidos/Header'
@@ -85,11 +86,9 @@ export default async function ContosCurtosPage() {
             <h1>Histórias de terror curtas para ler</h1>
             <p>Histórias completas de até {LIMITE_MINUTOS} minutos de leitura. Sem enrolação, sem cadastro — dá pra ler inteiro na fila do ônibus e já sair arrependido.</p>
           </div>
-          <div className="case-grid">
-            {curtos.map((conto, i) => (
-              <CaseCard key={conto.id} conto={conto} prefix={`${base}/contos`} priority={i < 3} />
-            ))}
-          </div>
+          <GradeDeCartoes cartoes={curtos.map((conto, i) => (
+            <CaseCard key={conto.id} conto={conto} prefix={`${base}/contos`} priority={i < 3} />
+          ))} />
           {curtos.length === 0 && (
             <p style={{ color: 'var(--paper-dim)' }}>Nenhum caso curto no momento — <Link href={`${base}/contos`}>veja o arquivo completo</Link>.</p>
           )}

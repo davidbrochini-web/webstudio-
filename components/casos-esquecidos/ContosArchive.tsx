@@ -1,3 +1,4 @@
+import { classeDaGrade } from '@/lib/numeros-casos-esquecidos'
 import Link from 'next/link'
 import Image from 'next/image'
 import Header from '@/components/casos-esquecidos/Header'
@@ -30,9 +31,9 @@ export default async function ContosArchive({ siteId, pagina, base }: { siteId: 
   const paginaAtual = Math.min(Math.max(pagina, 1), totalPaginas)
   const inicio = (paginaAtual - 1) * POR_PAGINA
   const contosPagina = ordenados.slice(inicio, inicio + POR_PAGINA)
-  const ehUltimaPagina = paginaAtual === totalPaginas
   const ehPrimeiraPagina = paginaAtual === 1
-  const agendadosOrdenados = [...agendados].sort((a, b) => b.numero - a.numero)
+  // Os 3 próximos a abrir, do mais perto para o mais longe.
+  const proximosSelados = [...agendados].sort((a, b) => a.data_publicacao.localeCompare(b.data_publicacao)).slice(0, 3)
 
   const itemListSchema = {
     '@context': 'https://schema.org',
@@ -94,32 +95,10 @@ export default async function ContosArchive({ siteId, pagina, base }: { siteId: 
             <Link href={`${base}/contos/para-dormir`} className="tema-tag">Pra Ler Antes de Dormir</Link>
             <Link href={`${base}/creepypasta-brasileira`} className="tema-tag">Creepypasta Brasileira</Link>
           </div>
-          <div className="case-grid">
-            {ehPrimeiraPagina && agendadosOrdenados.map(a => (
-              <article key={a.numero} className="case-card locked">
-                <span className="case-number">Caso Nº {String(a.numero).padStart(3, '0')}</span>
-                <h2>{a.titulo}</h2>
-                <p className="case-excerpt">Esse mistério vai abrir dia {formatarDataAbertura(a.data_publicacao)}.</p>
-                <div className="case-meta">
-                  <span>—</span>
-                  <span className="status-tag" style={{ borderColor: 'var(--gold)', color: 'var(--gold)' }}>Selado — Agendado</span>
-                </div>
-              </article>
-            ))}
+          <div className={classeDaGrade(contosPagina.length)}>
             {contosPagina.map((conto, i) => (
               <CaseCard key={conto.id} conto={conto} prefix={`${base}/contos`} priority={i < 3} />
             ))}
-            {ehUltimaPagina && agendadosOrdenados.length === 0 && (
-              <article className="case-card locked">
-                <span className="case-number">Caso Nº {String(ordenados.length + 1).padStart(3, '0')}</span>
-                <h2>Em breve</h2>
-                <p className="case-excerpt">Um novo caso é arquivado toda semana. Volte em breve ou acompanhe nas redes para saber quando abrir.</p>
-                <div className="case-meta">
-                  <span>—</span>
-                  <span className="status-tag" style={{ borderColor: 'var(--muted)', color: 'var(--muted)' }}>Selado</span>
-                </div>
-              </article>
-            )}
           </div>
 
           {totalPaginas > 1 && (
@@ -135,6 +114,25 @@ export default async function ContosArchive({ siteId, pagina, base }: { siteId: 
                 )}
               </div>
             </nav>
+          )}
+
+          {ehPrimeiraPagina && proximosSelados.length > 0 && (
+            <div className="selados">
+              <h2>Ainda selados</h2>
+              <div className="case-grid">
+                {proximosSelados.map(a => (
+                  <article key={a.numero} className="case-card locked">
+                    <span className="case-number">Caso Nº {String(a.numero).padStart(3, '0')}</span>
+                    <h2>{a.titulo}</h2>
+                    <p className="case-excerpt">Esse mistério vai abrir dia {formatarDataAbertura(a.data_publicacao)}.</p>
+                    <div className="case-meta">
+                      <span>—</span>
+                      <span className="status-tag" style={{ borderColor: 'var(--gold)', color: 'var(--gold)' }}>Selado — Agendado</span>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </div>
           )}
 
           {ehPrimeiraPagina && (
