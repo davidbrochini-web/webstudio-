@@ -68,9 +68,20 @@ export const DO_FUNDO_DO_ARQUIVO = [
  */
 export const COMECE_POR_AQUI = ['o-apartamento-7', 'sem-cabeca-na-br', 'vigilia']
 
-/** Contos na ordem dos slugs; ignora os que não estão publicados. */
-export function porSlugs(contos: Conto[], slugs: string[]): Conto[] {
+/**
+ * "Os mais lidos" da home. Ordem por PESSOAS (não visualizações) no GA4,
+ * 01/10 a 31/12/2026: o-apartamento-7 36, tranca 28, a-entrega 27,
+ * mary-celeste 8, mascaras-de-chumbo 7. As lendas são novas e ainda não
+ * têm leitura para ranking: a que entra aqui sai com "Em destaque".
+ * Lista manual, revista junto com cada análise do Analytics.
+ */
+export const MAIS_LIDOS_CONTOS = ['o-apartamento-7', 'tranca', 'a-entrega']
+export const MAIS_LIDOS_REAIS = ['mary-celeste', 'mascaras-de-chumbo']
+export const LENDA_EM_DESTAQUE = 'ritual-do-elevador'
+
+/** Itens na ordem dos slugs; ignora os que não estão publicados. */
+export function porSlugs<T extends { slug: string }>(itens: T[], slugs: string[]): T[] {
   return slugs
-    .map(s => contos.find(c => c.slug === s))
-    .filter((c): c is Conto => Boolean(c))
+    .map(s => itens.find(c => c.slug === s))
+    .filter((c): c is T => Boolean(c))
 }

@@ -10,7 +10,7 @@ import DocCard from '@/components/casos-esquecidos/DocCard'
 import DocSeladoCard from '@/components/casos-esquecidos/DocSeladoCard'
 import { getAllDocumentarios, getDocumentariosAgendados } from '@/lib/documentarios'
 import { getAllLendas } from '@/lib/lendas'
-import { DO_FUNDO_DO_ARQUIVO, porSlugs } from '@/lib/listas-casos-esquecidos'
+import { DO_FUNDO_DO_ARQUIVO, MAIS_LIDOS_CONTOS, MAIS_LIDOS_REAIS, LENDA_EM_DESTAQUE, porSlugs } from '@/lib/listas-casos-esquecidos'
 import { getSiteEspecial, getAllContos, getRecentContos, getTotalContos, SITE_URL_BASE, getBasePath, ogBase } from '@/lib/casos-esquecidos'
 
 
@@ -61,7 +61,11 @@ export default async function Home() {
   const docsProximos = [...docsAgendados].sort((a, b) => a.numero - b.numero).slice(0, 3 - docsRecentes.length)
 
   const lendasRecentes = [...lendas].sort((a, b) => b.data_publicacao.localeCompare(a.data_publicacao)).slice(0, 3)
-  const doFundo = porSlugs(todosContos, DO_FUNDO_DO_ARQUIVO)
+  const maisLidosContos = porSlugs(todosContos, MAIS_LIDOS_CONTOS)
+  const maisLidosReais = porSlugs(docsPublicados, MAIS_LIDOS_REAIS)
+  const lendaDestaque = lendas.find(l => l.slug === LENDA_EM_DESTAQUE)
+  // Quem já está em "Os mais lidos" não se repete na lista do fundo.
+  const doFundo = porSlugs(todosContos, DO_FUNDO_DO_ARQUIVO.filter(s => !MAIS_LIDOS_CONTOS.includes(s)))
 
   const faqSchema = {
     '@context': 'https://schema.org',
@@ -163,6 +167,23 @@ export default async function Home() {
         </div>
       </SectionBg>
 
+      {maisLidosContos.length > 0 && (
+        <section aria-labelledby="mais-lidos-titulo">
+          <div className="container">
+            <div className="section-head">
+              <span className="eyebrow">Contos, casos reais e lendas</span>
+              <h2 id="mais-lidos-titulo">Os mais lidos</h2>
+              <p>Por onde os outros leitores entraram. A maioria conseguiu sair.</p>
+            </div>
+            <div className="case-grid mais-lidos">
+              {maisLidosContos.map(c => <CaseCard key={c.id} conto={c} prefix={`${base}/contos`} />)}
+              {maisLidosReais.map(d => <DocCard key={d.id} doc={d} />)}
+              {lendaDestaque && <LendaCard lenda={lendaDestaque} destaque />}
+            </div>
+          </div>
+        </section>
+      )}
+
       <section className="reais-band" aria-labelledby="casos-reais-titulo">
         <div className="container">
           <div className="section-head">
@@ -203,8 +224,8 @@ export default async function Home() {
           <div className="container">
             <div className="section-head">
               <span className="eyebrow">Do fundo do arquivo</span>
-              <h2 id="fundo-titulo">Casos que pouca gente abriu</h2>
-              <p>Continuam aqui, esperando. Eles são bons nisso.</p>
+              <h2 id="fundo-titulo">Para ler de luz acesa</h2>
+              <p>A luz não resolve nada. Mas ajuda a ver quem mais está lendo.</p>
             </div>
             <ul className="fundo-lista">
               {doFundo.map(c => (
