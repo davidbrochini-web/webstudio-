@@ -371,8 +371,6 @@ section { padding: 2.75rem 0; }
    lado, texto do outro) e os 6 ou 12 restantes fecham 2 ou 3 colunas. */
 .ce-site .case-grid[hidden] { display: none; }
 .ce-site .case-grid + .case-grid { margin-top: 1.5rem; }
-.ce-site .abrir-mais { text-align: center; margin-top: 2.5rem; }
-.ce-site .abrir-mais .btn { background: none; cursor: pointer; }
 .ce-site .selados { margin-top: 4rem; }
 .ce-site .selados h2 { margin-bottom: 1.5rem; font-size: 1.6rem; }
 .ce-site .selados .case-card h2 { margin-bottom: 0; font-size: 1.35rem; }

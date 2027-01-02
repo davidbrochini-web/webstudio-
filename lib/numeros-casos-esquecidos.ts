@@ -10,18 +10,6 @@ export function cortarAssustador<T>(itens: T[], max: 3 | 7 | 13 = 13): T[] {
   return itens.slice(0, n ?? itens.length)
 }
 
-/** Divide a lista inteira em blocos de 13, 7 ou 3; a sobra (1 ou 2) fica no fim. */
-export function emBlocosAssustadores<T>(itens: T[]): T[][] {
-  const blocos: T[][] = []
-  let resto = itens
-  while (resto.length > 0) {
-    const bloco = cortarAssustador(resto)
-    blocos.push(bloco)
-    resto = resto.slice(bloco.length)
-  }
-  return blocos
-}
-
 /**
  * 7 e 13 deixam um cartão sozinho em 2 ou 3 colunas. Nesses casos o
  * primeiro ocupa a fileira inteira e o resto (6 ou 12) fecha a grade.
