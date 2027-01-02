@@ -6,7 +6,7 @@ import Header from '@/components/casos-esquecidos/Header'
 import Footer from '@/components/casos-esquecidos/Footer'
 import CaseCard from '@/components/casos-esquecidos/CaseCard'
 import DocCard from '@/components/casos-esquecidos/DocCard'
-import { getSiteEspecial, getContoBySlug, getAllContos, getContosRelacionados, getContoAdjacente, emRodizio, imagemAbsoluta, htmlToText, SITE_URL_BASE, getBasePath, ogBase, metaDescricao, dataModificacao } from '@/lib/casos-esquecidos'
+import { getSiteEspecial, getContoBySlug, getAllContos, getContosRelacionados, getContoAdjacente, emRodizio, imagemAbsoluta, altDoConto, htmlToText, SITE_URL_BASE, getBasePath, ogBase, metaDescricao, dataModificacao } from '@/lib/casos-esquecidos'
 import SectionBg from '@/components/casos-esquecidos/SectionBg'
 import { getTema } from '@/lib/temas-casos-esquecidos'
 import { getAllDocumentarios } from '@/lib/documentarios'
@@ -44,8 +44,12 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   // O número do caso continua no cabeçalho da página e no JSON-LD.
   // Com o sufixo do site o limite é ~60: título longo sai sem o sufixo.
   const tituloSeo = `${conto.titulo} — Conto de Terror`
+  // 02/01/2027: titulo_seo (até 60, já completo) diz do que o conto trata.
   return {
-    title: `${tituloSeo} | Casos Esquecidos`.length <= 60 ? tituloSeo : { absolute: tituloSeo },
+    title: conto.titulo_seo
+      ? { absolute: conto.titulo_seo }
+      : `${tituloSeo} | Casos Esquecidos`.length <= 60 ? tituloSeo : { absolute: tituloSeo },
+    ...(conto.palavras_chave?.length ? { keywords: ['conto de terror', ...conto.palavras_chave] } : {}),
     description: metaDescricao(conto.resumo),
     robots: { index: true, follow: true, 'max-image-preview': 'large' } as Metadata['robots'],
     openGraph: {
@@ -53,7 +57,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       title: `${conto.titulo} — Conto de Terror por D. Broch`,
       description: conto.resumo,
       images: ogImage
-        ? [{ url: ogImage, width: 1600, height: 700, alt: `Ilustração do conto ${conto.titulo}` }]
+        ? [{ url: ogImage, width: 1600, height: 700, alt: altDoConto(conto) }]
         : [{ url: `${SITE_URL_BASE}/assets/casos-esquecidos/og-home.jpg`, width: 1200, height: 630 }],
       type: 'article',
       publishedTime: conto.data_publicacao || conto.created_at,
@@ -134,7 +138,7 @@ export default async function ContoPage({ params }: { params: Promise<{ slug: st
     publisher: { '@type': 'Person', name: 'D. Broch', url: `${SITE_URL_BASE}/sobre` },
     url: `${SITE_URL_BASE}/contos/${conto.slug}`,
     genre: ['Terror', 'Horror', ...nomesTemas],
-    keywords: ['conto de terror', 'história de terror grátis', ...nomesTemas.map(t => `terror ${t.toLowerCase()}`)].join(', '),
+    keywords: ['conto de terror', 'história de terror grátis', ...(conto.palavras_chave || []), ...nomesTemas.map(t => `terror ${t.toLowerCase()}`)].join(', '),
     inLanguage: 'pt-BR',
     isAccessibleForFree: true,
     isFamilyFriendly: false,
@@ -143,7 +147,7 @@ export default async function ContoPage({ params }: { params: Promise<{ slug: st
     wordCount,
     timeRequired: `PT${minutosLeitura}M`,
     position: conto.numero,
-    image: imagemAbs ? { '@type': 'ImageObject', url: imagemAbs, width: 1600, height: 700 } : undefined,
+    image: imagemAbs ? { '@type': 'ImageObject', url: imagemAbs, width: 1600, height: 700, caption: altDoConto(conto) } : undefined,
     isPartOf: {
       '@type': ['WebSite', 'CreativeWorkSeries'],
       '@id': `${SITE_URL_BASE}/#website`,
@@ -199,7 +203,7 @@ export default async function ContoPage({ params }: { params: Promise<{ slug: st
       {banner && (
         <Image
           src={banner}
-          alt={`Ilustração do conto ${conto.titulo}`}
+          alt={altDoConto(conto)}
           width={1600}
           height={700}
           className="story-banner"

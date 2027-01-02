@@ -9,6 +9,7 @@ const DESC = 'Lendas urbanas e creepypastas explicadas: como cada uma funciona, 
 export const metadata: Metadata = {
   title: 'Lendas Urbanas e Creepypastas Explicadas', // ≤60 c/ template
   description: DESC,
+  keywords: ['lendas urbanas', 'lendas urbanas brasileiras', 'creepypasta', 'creepypastas explicadas', 'lendas urbanas de terror', 'origem das lendas urbanas', 'folclore brasileiro'],
   alternates: { canonical: `${SITE_URL_BASE}/lendas` },
   robots: { index: true, follow: true, 'max-image-preview': 'large' } as Metadata['robots'],
   openGraph: {

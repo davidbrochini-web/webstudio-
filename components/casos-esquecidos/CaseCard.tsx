@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import Image from 'next/image'
-import { Conto } from '@/lib/casos-esquecidos'
+import { altDoConto, type Conto } from '@/lib/casos-esquecidos-shared'
 
 export default function CaseCard({ conto, prefix, priority = false }: { conto: Conto; prefix: string; priority?: boolean }) {
   // src relativo/absoluto vai direto pro Image — next/image resolve
@@ -13,7 +13,7 @@ export default function CaseCard({ conto, prefix, priority = false }: { conto: C
       {img && (
         <Image
           src={img}
-          alt={`Ilustração do conto ${conto.titulo}`}
+          alt={altDoConto(conto)}
           width={800}
           height={350}
           className="case-card-img"
