@@ -1,4 +1,5 @@
-import { classeDaGrade } from '@/lib/numeros-casos-esquecidos'
+import { notFound } from 'next/navigation'
+import ListaPaginada, { POR_PAGINA, temPrioridade } from '@/components/casos-esquecidos/ListaPaginada'
 import Link from 'next/link'
 import Image from 'next/image'
 import Header from '@/components/casos-esquecidos/Header'
@@ -7,12 +8,6 @@ import CaseCard from '@/components/casos-esquecidos/CaseCard'
 import SectionBg from '@/components/casos-esquecidos/SectionBg'
 import { getAllContos, getCasosAgendados } from '@/lib/casos-esquecidos'
 import { getAllTemas } from '@/lib/temas-casos-esquecidos'
-
-export const POR_PAGINA = 13
-
-function hrefDaPagina(base: string, n: number): string {
-  return n <= 1 ? `${base}/contos` : `${base}/contos/pagina/${n}`
-}
 
 function formatarDataAbertura(iso: string): string {
   return new Date(iso).toLocaleString('pt-BR', {
@@ -28,7 +23,8 @@ export default async function ContosArchive({ siteId, pagina, base }: { siteId: 
   const ordenados = [...contos].sort((a, b) => b.numero - a.numero)
 
   const totalPaginas = Math.max(Math.ceil(ordenados.length / POR_PAGINA), 1)
-  const paginaAtual = Math.min(Math.max(pagina, 1), totalPaginas)
+  if (pagina < 1 || pagina > totalPaginas) notFound()
+  const paginaAtual = pagina
   const inicio = (paginaAtual - 1) * POR_PAGINA
   const contosPagina = ordenados.slice(inicio, inicio + POR_PAGINA)
   const ehPrimeiraPagina = paginaAtual === 1
@@ -95,26 +91,9 @@ export default async function ContosArchive({ siteId, pagina, base }: { siteId: 
             <Link href={`${base}/contos/para-dormir`} className="tema-tag">Pra Ler Antes de Dormir</Link>
             <Link href={`${base}/creepypasta-brasileira`} className="tema-tag">Creepypasta Brasileira</Link>
           </div>
-          <div className={classeDaGrade(contosPagina.length)}>
-            {contosPagina.map((conto, i) => (
-              <CaseCard key={conto.id} conto={conto} prefix={`${base}/contos`} priority={i < 3} />
-            ))}
-          </div>
-
-          {totalPaginas > 1 && (
-            <nav className="pagination" aria-label="Paginação de casos">
-              <p className="pagination-note">13 casos por página. Não foi coincidência.</p>
-              <div className="pagination-links">
-                {paginaAtual > 1 && (
-                  <Link href={hrefDaPagina(base, paginaAtual - 1)} className="btn btn-ghost">&larr; Anterior</Link>
-                )}
-                <span className="pagination-status">Página {paginaAtual} de {totalPaginas}</span>
-                {paginaAtual < totalPaginas && (
-                  <Link href={hrefDaPagina(base, paginaAtual + 1)} className="btn btn-ghost">Próxima &rarr;</Link>
-                )}
-              </div>
-            </nav>
-          )}
+          <ListaPaginada pagina={paginaAtual} caminho={`${base}/contos`} nome="casos" cartoes={ordenados.map((conto, i) => (
+            <CaseCard key={conto.id} conto={conto} prefix={`${base}/contos`} priority={temPrioridade(i)} />
+          ))} />
 
           {ehPrimeiraPagina && proximosSelados.length > 0 && (
             <div className="selados">
