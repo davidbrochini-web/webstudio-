@@ -20,6 +20,15 @@ export interface Conto {
   data_publicacao: string
   created_at: string
   updated_at: string
+  // SEO (0084): opcionais, com padrão em altDoConto()/generateMetadata
+  titulo_seo?: string | null
+  imagem_alt?: string | null
+  palavras_chave?: string[] | null
+}
+
+/** Alt da capa: descreve a cena; sem descrição cadastrada, cita o conto. */
+export function altDoConto(c: Pick<Conto, 'titulo' | 'imagem_alt'>): string {
+  return c.imagem_alt || `Ilustração do conto ${c.titulo}`
 }
 
 export function imagemAbsoluta(imagemUrl: string | null | undefined): string | null {
@@ -103,9 +112,9 @@ export function metaDescricao(texto: string, max = 155): string {
   if (limpo.length <= max) return limpo
   const corte = limpo.slice(0, max - 1)
   // Prefere a pausa natural da frase (travessão, vírgula, ponto) se ela
-  // cair depois de 60% do limite; senão, corta na última palavra.
+  // cair depois de 75% do limite; senão, corta na última palavra.
   const pausa = Math.max(corte.lastIndexOf(' — '), corte.lastIndexOf(', '), corte.lastIndexOf('. '))
-  const fim = pausa > max * 0.6 ? pausa : corte.lastIndexOf(' ')
+  const fim = pausa > max * 0.75 ? pausa : corte.lastIndexOf(' ')
   return corte.slice(0, fim > 0 ? fim : corte.length).replace(/[\s,;:—–-]+$/, '') + '…'
 }
 

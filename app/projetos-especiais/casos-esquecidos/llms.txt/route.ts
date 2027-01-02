@@ -1,6 +1,7 @@
 import { getSiteEspecial, getAllContos, SITE_URL_BASE } from '@/lib/casos-esquecidos'
 import { getAllDocumentarios } from '@/lib/documentarios'
 import { getAllLendas } from '@/lib/lendas'
+import { getAllTemas } from '@/lib/temas-casos-esquecidos'
 
 export const revalidate = 604800 // ISR 7 dias (rede de segurança); mudanças entram via /api/cron/revalidar-casos-esquecidos
 
@@ -51,11 +52,11 @@ ${secaoLendas}
 - [Creepypasta brasileira](${SITE_URL_BASE}/creepypasta-brasileira): terror da internet e lendas urbanas nacionais
 - [Lendas urbanas explicadas](${SITE_URL_BASE}/lendas): origem e funcionamento de cada lenda, com o conto inspirado nela
 - [Sobre o autor](${SITE_URL_BASE}/sobre): D. Broch, autor brasileiro de terror psicológico
-- [Feed RSS](${SITE_URL_BASE}/feed.xml): assinatura dos contos mais recentes
+- [Feed RSS](${SITE_URL_BASE}/feed.xml): contos, lendas e casos reais mais recentes
 
 ## Temas
 
-Os contos são organizados em sete temas: lendas urbanas, terror psicológico, sobrenatural, criaturas, terror tecnológico, maldições e assombração. Cada tema tem sua própria página em ${SITE_URL_BASE}/contos/tema/[tema].
+${getAllTemas().map(t => `- [${t.nome}](${SITE_URL_BASE}/contos/tema/${t.slug}): ${t.descricao}`).join('\n')}
 
 ## Sobre o autor
 
