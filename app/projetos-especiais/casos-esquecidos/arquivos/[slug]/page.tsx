@@ -9,6 +9,7 @@ import CaseCard from '@/components/casos-esquecidos/CaseCard'
 import SectionBg from '@/components/casos-esquecidos/SectionBg'
 import { getSiteEspecial, getAllContos, emRodizio, imagemAbsoluta, htmlToText, SITE_URL_BASE, getBasePath, ogBase, metaDescricao, dataModificacao } from '@/lib/casos-esquecidos'
 import { getAllDocumentarios, getDocumentarioBySlug, numeroArquivo } from '@/lib/documentarios'
+import { faqSchema, respostaCurta, fontesDoTexto } from '@/lib/geo-casos-esquecidos'
 
 export const revalidate = 604800 // ISR 7 dias (só rede de segurança). Publicação agendada e edição entram na hora via /api/cron/revalidar-casos-esquecidos (pg_cron horário, só quando há mudança) e pelo painel
 
@@ -111,10 +112,15 @@ export default async function DocumentarioPage({ params }: { params: Promise<{ s
     datePublished: doc.data_publicacao,
     dateModified: dataModificacao(doc),
     wordCount,
+    abstract: respostaCurta(doc.texto_html),
+    citation: fontesDoTexto(doc.texto_html),
     timeRequired: `PT${minutos}M`,
     image: imagemAbs ? { '@type': 'ImageObject', url: imagemAbs, width: 1600, height: 700 } : undefined,
     isPartOf: { '@type': 'CreativeWorkSeries', name: 'Arquivos do Observador', url: `${SITE_URL_BASE}/arquivos` },
   })
+  // Quadro "O caso em resumo" no fim do texto: só os fatos, sem o Observador.
+  const temResumo = doc.texto_html.includes('id="resumo"')
+  const faqJson = faqSchema(doc.texto_html, url)
   const breadcrumbJson = JSON.stringify({
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
@@ -129,6 +135,7 @@ export default async function DocumentarioPage({ params }: { params: Promise<{ s
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: schemaJson }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: breadcrumbJson }} />
+      {faqJson && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: faqJson }} />}
       <Header base={base} />
       <main>
       <SectionBg as="div" className="story-header" src="/assets/casos-esquecidos/bg/livro-desk.webp" priority>
@@ -151,6 +158,7 @@ export default async function DocumentarioPage({ params }: { params: Promise<{ s
         <Image src={doc.imagem_url} alt={doc.imagem_alt || doc.caso} width={1600} height={700} className="story-banner" priority sizes="100vw" />
       )}
 
+      {temResumo && <p className="atalho-resumo">Com pressa? <a href="#resumo">Veja só os fatos, no resumo do caso</a>.</p>}
       <article className="story-body" dangerouslySetInnerHTML={{ __html: doc.texto_html }} />
 
       {(outros.length > 0 || contoSugerido) && (

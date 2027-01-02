@@ -155,6 +155,16 @@ section { padding: 2.75rem 0; }
 .ce-site .lenda-body ul { margin: 0 0 1.3rem; padding-left: 1.4rem; list-style: disc; }
 .ce-site .lenda-body li::marker { color: var(--gold); }
 .ce-site .lenda-body li { margin-bottom: 0.55rem; }
+/* Casos reais: quadro com os fatos no fim da história, separado da narração. */
+.ce-site .atalho-resumo { max-width: 68ch; margin: 2rem auto -1rem; padding: 0 1.25rem; font-family: var(--font-mono); font-size: 0.82rem; color: var(--paper-dim); }
+.ce-site .atalho-resumo a { color: var(--gold); text-decoration: underline; }
+.ce-site .caso-resumo { margin-top: 3.5rem; padding: 1.75rem; border: 1px solid var(--line); border-top: 2px solid var(--gold); background: var(--bg-panel); scroll-margin-top: 6rem; }
+.ce-site .caso-resumo h2 { font-size: clamp(1.25rem, 2.2vw, 1.5rem); margin: 2rem 0 0.9rem; }
+.ce-site .caso-resumo h2:first-child { margin-top: 0; }
+.ce-site .caso-resumo ul { margin: 0 0 1.3rem; padding-left: 1.3rem; list-style: disc; }
+.ce-site .caso-resumo li { margin-bottom: 0.5rem; }
+.ce-site .caso-resumo li::marker { color: var(--gold); }
+.ce-site .caso-resumo p:last-child, .ce-site .caso-resumo ul:last-child { margin-bottom: 0; }
 .ce-site .story-divider { text-align: center; color: var(--gold-dim); margin: 2.2rem 0; letter-spacing: 0.4em; font-family: var(--font-mono); font-size: 0.8rem; }
 .ce-site .story-end { max-width: 42rem; margin: 0 auto; padding: 1rem 1.5rem 4.5rem; text-align: center; }
 .ce-site .story-end .eyebrow { display: block; margin-bottom: 1rem; }

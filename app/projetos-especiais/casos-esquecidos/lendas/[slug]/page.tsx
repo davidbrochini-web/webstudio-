@@ -9,7 +9,7 @@ import LendaCard from '@/components/casos-esquecidos/LendaCard'
 import SectionBg from '@/components/casos-esquecidos/SectionBg'
 import { getSiteEspecial, getAllContos, emRodizio, imagemAbsoluta, htmlToText, SITE_URL_BASE, getBasePath, ogBase, metaDescricao, dataModificacao } from '@/lib/casos-esquecidos'
 import { getAllLendas, getLendaBySlug } from '@/lib/lendas'
-import { perguntasDaLenda, respostaCurta, fontesDaLenda } from '@/lib/geo-lendas'
+import { faqSchema, respostaCurta, fontesDoTexto } from '@/lib/geo-casos-esquecidos'
 
 export const revalidate = 604800 // ISR 7 dias (só rede de segurança). Publicação agendada e edição entram na hora via /api/cron/revalidar-casos-esquecidos
 
@@ -92,23 +92,11 @@ export default async function LendaPage({ params }: { params: Promise<{ slug: st
     dateModified: dataModificacao(lenda),
     wordCount,
     abstract: respostaCurta(lenda.texto_html),
-    citation: fontesDaLenda(lenda.texto_html),
+    citation: fontesDoTexto(lenda.texto_html),
     image: imagemAbs ? { '@type': 'ImageObject', url: imagemAbs, width: 1600, height: 700 } : undefined,
     isPartOf: { '@type': 'WebSite', '@id': `${SITE_URL_BASE}/#website`, name: 'Casos Esquecidos', url: SITE_URL_BASE },
   })
-  const perguntas = perguntasDaLenda(lenda.texto_html)
-  const faqJson = perguntas.length > 0 ? JSON.stringify({
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    '@id': `${url}#perguntas`,
-    inLanguage: 'pt-BR',
-    isPartOf: { '@type': 'WebPage', '@id': url },
-    mainEntity: perguntas.map(p => ({
-      '@type': 'Question',
-      name: p.pergunta,
-      acceptedAnswer: { '@type': 'Answer', text: p.resposta },
-    })),
-  }) : null
+  const faqJson = faqSchema(lenda.texto_html, url)
   const breadcrumbJson = JSON.stringify({
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
