@@ -15,7 +15,7 @@ export const metadata: Metadata = {
   // 15/12: 96 impressões/semana e 2 cliques para "creepypasta brasil(eira)".
   // Título passa a responder a intenção (ler, grátis) e a descrição repete o termo buscado.
   title: { absolute: 'Creepypasta Brasileira: Histórias de Terror para Ler Grátis' },
-  description: 'Creepypasta brasil para ler online: histórias de terror brasileiras completas sobre grupos de WhatsApp, vídeos amaldiçoados e lendas urbanas. Grátis, sem cadastro.',
+  description: 'Creepypasta brasil para ler online: histórias de terror brasileiras completas sobre grupos de WhatsApp, vídeos amaldiçoados e lendas urbanas. Grátis.',
   alternates: { canonical: `${SITE_URL_BASE}/creepypasta-brasileira` },
   robots: { index: true, follow: true, 'max-image-preview': 'large' } as Metadata['robots'],
   openGraph: {
